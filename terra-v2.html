@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TERRA — Farm to Table Lagos</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;0,9..144,900;1,9..144,300;1,9..144,700&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#f7f9f4;
+  --dark:#0f1a0a;
+  --panel:#1a2e10;
+  --white:#ffffff;
+  --green:#2d6a1f;
+  --green-mid:#4a8f35;
+  --green-light:#7dc45a;
+  --green-pale:#d4edca;
+  --orange:#e85d04;
+  --orange-light:#fb923c;
+  --orange-pale:#fde8d8;
+  --cream:#faf6ee;
+  --muted:rgba(15,26,10,0.5);
+  --border:rgba(15,26,10,0.1);
+  --serif:'Fraunces',Georgia,serif;
+  --sans:'Plus Jakarta Sans',sans-serif;
+}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--dark);font-family:var(--sans);font-weight:300;overflow-x:hidden;cursor:none;}
+
+/* ── CURSOR ── */
+#cur{position:fixed;width:10px;height:10px;background:var(--orange);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .2s,height .2s,background .2s;}
+#cur-ring{position:fixed;width:38px;height:38px;border:1.5px solid rgba(232,93,4,0.4);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .25s,height .25s;}
+body.hov #cur{width:20px;height:20px;background:var(--green);}
+body.hov #cur-ring{width:56px;height:56px;border-color:rgba(45,106,31,0.5);}
+
+/* ── LOADER ── */
+#loader{position:fixed;inset:0;z-index:1000;background:var(--dark);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;transition:opacity .8s,visibility .8s;}
+#loader.done{opacity:0;visibility:hidden;}
+.ld-logo{font-family:var(--serif);font-size:56px;font-weight:900;color:var(--bg);letter-spacing:.15em;animation:breathe 1.8s ease-in-out infinite;}
+.ld-bar{width:180px;height:2px;background:rgba(247,249,244,.1);overflow:hidden;border-radius:2px;}
+.ld-fill{height:100%;background:linear-gradient(90deg,var(--green-light),var(--orange));width:0%;transition:width .05s;}
+.ld-txt{font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:rgba(247,249,244,.35);}
+@keyframes breathe{0%,100%{opacity:.4;}50%{opacity:1;}}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:24px 64px;display:flex;align-items:center;justify-content:space-between;transition:all .4s;}
+nav.scrolled{background:rgba(247,249,244,.96);backdrop-filter:blur(24px);padding:16px 64px;border-bottom:1px solid var(--border);box-shadow:0 2px 32px rgba(15,26,10,.06);}
+.nav-logo{font-family:var(--serif);font-size:24px;font-weight:900;letter-spacing:.2em;text-decoration:none;color:var(--white);transition:color .4s;}
+nav.scrolled .nav-logo{color:var(--dark);}
+.nav-logo span{color:var(--green-light);}
+nav.scrolled .nav-logo span{color:var(--green);}
+.nav-links{display:flex;gap:40px;list-style:none;}
+.nav-links a{color:rgba(255,255,255,.65);text-decoration:none;font-size:13px;letter-spacing:.1em;font-weight:400;transition:color .3s;}
+nav.scrolled .nav-links a{color:var(--muted);}
+.nav-links a:hover{color:var(--white);}
+nav.scrolled .nav-links a:hover{color:var(--dark);}
+.nav-cta{background:var(--orange);color:var(--white) !important;padding:11px 26px;border-radius:100px;font-size:12px !important;font-weight:600 !important;letter-spacing:.1em;transition:background .3s,transform .2s !important;}
+.nav-cta:hover{background:var(--orange-light) !important;transform:translateY(-1px);}
+
+/* ── HERO ── */
+#hero{height:100vh;position:relative;overflow:hidden;display:flex;align-items:flex-end;}
+.hero-bg-img{position:absolute;inset:0;background:linear-gradient(160deg,#0a1a06 0%,#1a3a0e 35%,#0d2408 65%,#050f02 100%);z-index:0;}
+.hero-bg-img::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 60% 40%,rgba(125,196,90,.12) 0%,transparent 55%),radial-gradient(ellipse at 20% 80%,rgba(232,93,4,.1) 0%,transparent 50%);}
+
+/* Hero people scene */
+.hero-people{position:absolute;right:0;top:0;bottom:0;width:58%;z-index:1;overflow:hidden;}
+.hero-people svg{width:100%;height:100%;}
+.hero-overlay{position:absolute;inset:0;background:linear-gradient(to right,rgba(10,26,6,.98) 0%,rgba(10,26,6,.7) 40%,rgba(10,26,6,.15) 70%,transparent 100%);z-index:2;}
+.hero-content{position:relative;z-index:3;padding:0 64px 100px;max-width:700px;}
+.hero-tag{display:inline-flex;align-items:center;gap:10px;background:rgba(125,196,90,.15);border:1px solid rgba(125,196,90,.3);color:var(--green-light);font-size:11px;letter-spacing:.22em;text-transform:uppercase;padding:8px 18px;border-radius:100px;margin-bottom:28px;opacity:0;animation:fadeUp .8s .4s forwards;}
+.hero-tag::before{content:'';width:6px;height:6px;background:var(--green-light);border-radius:50%;animation:pulse 1.5s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(1.3);}}
+.hero-title{font-family:var(--serif);font-size:clamp(64px,10vw,130px);font-weight:900;line-height:.9;letter-spacing:-.02em;color:var(--white);opacity:0;animation:fadeUp .9s .6s forwards;}
+.hero-title em{display:block;font-style:italic;font-weight:300;color:var(--green-light);font-size:.62em;margin-left:8px;}
+.hero-sub{margin-top:28px;font-size:16px;color:rgba(255,255,255,.6);max-width:420px;line-height:1.85;opacity:0;animation:fadeUp .9s .8s forwards;}
+.hero-btns{display:flex;align-items:center;gap:24px;margin-top:44px;opacity:0;animation:fadeUp .9s 1s forwards;flex-wrap:wrap;}
+.btn-fill{display:inline-block;background:var(--orange);color:var(--white);text-decoration:none;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;padding:17px 44px;border-radius:100px;border:none;cursor:none;transition:background .3s,transform .2s;box-shadow:0 6px 32px rgba(232,93,4,.35);}
+.btn-fill:hover{background:var(--orange-light);transform:translateY(-2px);}
+.btn-line{display:inline-flex;align-items:center;gap:10px;color:rgba(255,255,255,.6);font-size:13px;letter-spacing:.08em;text-decoration:none;transition:color .3s;}
+.btn-line:hover{color:var(--white);}
+.btn-line::after{content:'→';transition:transform .3s;}
+.btn-line:hover::after{transform:translateX(5px);}
+.hero-scroll{position:absolute;bottom:48px;right:64px;z-index:3;display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0;animation:fadeIn .8s 1.4s forwards;}
+.scroll-line{width:1px;height:60px;background:rgba(255,255,255,.15);position:relative;overflow:hidden;}
+.scroll-line::after{content:'';position:absolute;top:-40px;left:0;right:0;height:40px;background:var(--green-light);animation:scrollDrop 2.2s ease-in-out infinite;}
+@keyframes scrollDrop{0%{top:-40px;}100%{top:100%;}}
+.scroll-txt{writing-mode:vertical-rl;font-size:9px;letter-spacing:.28em;text-transform:uppercase;color:rgba(255,255,255,.3);}
+
+/* ── STRIP ── */
+.strip{display:flex;align-items:center;justify-content:space-between;padding:22px 64px;background:var(--green);flex-wrap:wrap;gap:16px;}
+.strip-item{display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.7);}
+.strip-item span{font-size:17px;}
+
+/* ── SECTION COMMON ── */
+.sec{padding:120px 64px;max-width:1400px;margin:0 auto;}
+.sec-full{padding:120px 64px;}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--orange);margin-bottom:18px;}
+.eyebrow::before{content:'';width:22px;height:1.5px;background:var(--orange);}
+.heading{font-family:var(--serif);font-size:clamp(38px,5vw,62px);font-weight:700;line-height:1.05;letter-spacing:-.02em;}
+.heading em{font-style:italic;font-weight:300;color:var(--green);}
+.heading-white{color:var(--white);}
+.heading-white em{color:var(--green-light);}
+
+/* ── PEOPLE DINING SECTION ── */
+#dining{background:var(--cream);}
+.dining-inner{max-width:1400px;margin:0 auto;padding:120px 64px;}
+.dining-intro{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:end;margin-bottom:80px;}
+.dining-intro p{font-size:15px;color:var(--muted);line-height:1.9;max-width:420px;}
+.dining-grid{display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:320px 280px;gap:16px;}
+.dg-1{grid-column:span 5;grid-row:span 2;border-radius:20px;overflow:hidden;position:relative;}
+.dg-2{grid-column:span 4;border-radius:20px;overflow:hidden;position:relative;}
+.dg-3{grid-column:span 3;border-radius:20px;overflow:hidden;position:relative;}
+.dg-4{grid-column:span 7;border-radius:20px;overflow:hidden;position:relative;}
+.dg-5{grid-column:span 5;display:grid;grid-template-rows:1fr;border-radius:20px;overflow:hidden;position:relative;}
+.dining-card{width:100%;height:100%;position:relative;overflow:hidden;}
+.dining-card svg{width:100%;height:100%;display:block;}
+.dining-card-label{position:absolute;bottom:18px;left:18px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);padding:8px 16px;border-radius:100px;font-size:11px;font-weight:600;letter-spacing:.08em;color:var(--dark);}
+
+/* ── ABOUT ── */
+#about{background:var(--white);}
+.about-layout{display:grid;grid-template-columns:1fr 1fr;gap:100px;align-items:center;}
+.about-visual{position:relative;height:580px;}
+.about-main-card{position:absolute;top:0;left:0;right:48px;bottom:48px;border-radius:24px;overflow:hidden;background:var(--green-pale);}
+.about-main-card svg{width:100%;height:100%;}
+.about-accent-card{position:absolute;bottom:0;right:0;width:200px;height:190px;background:var(--orange);border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 20px 50px rgba(232,93,4,.3);}
+.aac-num{font-family:var(--serif);font-size:54px;font-weight:900;color:var(--white);line-height:1;}
+.aac-label{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.7);}
+.about-pill{position:absolute;top:24px;right:20px;background:var(--white);border:1px solid var(--border);padding:12px 18px;border-radius:100px;display:flex;align-items:center;gap:10px;font-size:12px;font-weight:500;box-shadow:0 4px 20px rgba(15,26,10,.08);}
+.pill-dot{width:8px;height:8px;border-radius:50%;background:var(--green-light);animation:pulse 2s infinite;}
+.about-body{margin-top:24px;font-size:15px;color:var(--muted);line-height:1.9;}
+.about-body p+p{margin-top:16px;}
+.about-stats{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:48px;padding-top:40px;border-top:1px solid var(--border);}
+.stat-num{font-family:var(--serif);font-size:50px;font-weight:900;line-height:1;color:var(--green);}
+.stat-label{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-top:6px;}
+
+/* ── MENU ── */
+#menu{background:var(--dark);}
+.menu-inner{max-width:1400px;margin:0 auto;padding:120px 64px;}
+.menu-top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:72px;}
+.menu-note{max-width:260px;font-size:13px;color:rgba(247,249,244,.4);line-height:1.8;text-align:right;}
+.menu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;}
+.menu-card{background:rgba(247,249,244,.03);border:1px solid rgba(247,249,244,.07);padding:44px 38px;position:relative;overflow:hidden;transition:background .4s,border-color .4s;cursor:none;transform-style:preserve-3d;}
+.menu-card:hover{background:rgba(247,249,244,.06);border-color:rgba(125,196,90,.25);}
+.mc-bar{position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--green-light),var(--orange));transform:scaleX(0);transform-origin:left;transition:transform .45s;}
+.menu-card:hover .mc-bar{transform:scaleX(1);}
+.mc-num{font-family:var(--serif);font-size:11px;letter-spacing:.22em;color:rgba(247,249,244,.15);margin-bottom:28px;}
+.mc-season{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--green-light);margin-bottom:14px;}
+.mc-name{font-family:var(--serif);font-size:24px;font-weight:700;line-height:1.2;color:var(--bg);margin-bottom:14px;}
+.mc-desc{font-size:13px;color:rgba(247,249,244,.4);line-height:1.85;margin-bottom:28px;}
+.mc-foot{display:flex;align-items:center;justify-content:space-between;}
+.mc-price{font-family:var(--serif);font-size:22px;font-weight:700;color:var(--orange-light);}
+.mc-tag{font-size:10px;letter-spacing:.12em;text-transform:uppercase;padding:5px 14px;border:1px solid rgba(247,249,244,.1);border-radius:100px;color:rgba(247,249,244,.35);}
+
+/* ── PEOPLE MOMENT ── */
+#moment{background:var(--green-pale);overflow:hidden;}
+.moment-inner{max-width:1400px;margin:0 auto;padding:120px 64px;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;}
+.moment-scenes{position:relative;height:560px;}
+.ms-main{position:absolute;top:0;left:0;right:32px;bottom:32px;border-radius:24px;overflow:hidden;box-shadow:0 32px 80px rgba(15,26,10,.15);}
+.ms-main svg{width:100%;height:100%;}
+.ms-float{position:absolute;bottom:0;right:0;width:240px;height:220px;border-radius:20px;overflow:hidden;box-shadow:0 16px 40px rgba(15,26,10,.2);}
+.ms-float svg{width:100%;height:100%;}
+.ms-badge{position:absolute;top:24px;right:8px;background:var(--white);border-radius:16px;padding:16px 20px;box-shadow:0 8px 24px rgba(15,26,10,.12);text-align:center;}
+.ms-badge-num{font-family:var(--serif);font-size:32px;font-weight:900;color:var(--orange);line-height:1;}
+.ms-badge-lbl{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:3px;}
+.moment-content .eyebrow{color:var(--green);}
+.moment-content .eyebrow::before{background:var(--green);}
+.moment-body{margin-top:24px;font-size:15px;color:var(--muted);line-height:1.9;}
+.moment-body p+p{margin-top:16px;}
+.moment-features{display:flex;flex-direction:column;gap:14px;margin-top:40px;}
+.mf-item{display:flex;align-items:center;gap:14px;padding:16px 20px;background:var(--white);border-radius:14px;box-shadow:0 2px 12px rgba(15,26,10,.06);transition:transform .3s,box-shadow .3s;}
+.mf-item:hover{transform:translateX(6px);box-shadow:0 6px 24px rgba(15,26,10,.1);}
+.mf-icon{width:40px;height:40px;border-radius:12px;background:var(--green-pale);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.mf-title{font-size:14px;font-weight:600;color:var(--dark);margin-bottom:2px;}
+.mf-desc{font-size:12px;color:var(--muted);line-height:1.5;}
+
+/* ── TESTIMONIALS ── */
+#testimonials{background:var(--dark);padding:120px 64px;}
+.test-inner{max-width:1400px;margin:0 auto;}
+/* Featured */
+.test-featured{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;margin-bottom:80px;padding-bottom:80px;border-bottom:1px solid rgba(247,249,244,.08);}
+.test-feat-visual{position:relative;height:500px;border-radius:24px;overflow:hidden;}
+.test-feat-visual svg{width:100%;height:100%;}
+.test-feat-badge{position:absolute;top:24px;left:24px;background:var(--orange);padding:8px 18px;border-radius:100px;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--white);}
+.test-feat-content{position:relative;}
+.test-feat-quote-mark{font-family:var(--serif);font-size:160px;color:rgba(125,196,90,.12);line-height:.6;font-weight:900;margin-bottom:8px;}
+.test-feat-text{font-family:var(--serif);font-size:clamp(20px,2.5vw,28px);font-weight:300;font-style:italic;line-height:1.65;color:var(--bg);margin-bottom:36px;}
+.test-feat-author{display:flex;align-items:center;gap:18px;}
+.test-feat-avatar{width:56px;height:56px;border-radius:50%;overflow:hidden;flex-shrink:0;}
+.test-feat-avatar svg{width:100%;height:100%;}
+.test-feat-name{font-size:15px;font-weight:600;color:var(--bg);display:block;}
+.test-feat-role{font-size:12px;color:rgba(247,249,244,.4);letter-spacing:.08em;display:block;margin-top:2px;}
+.test-feat-stars{display:flex;gap:3px;margin-top:8px;}
+.star{width:14px;height:14px;background:var(--orange);clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);}
+
+/* Grid */
+.test-grid-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:36px;}
+.test-grid-title{font-family:var(--serif);font-size:28px;font-weight:700;color:var(--bg);}
+.test-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+.test-card{background:rgba(247,249,244,.05);border:1px solid rgba(247,249,244,.08);border-radius:16px;padding:32px 28px;transition:border-color .3s,background .3s,transform .3s;}
+.test-card:hover{border-color:rgba(125,196,90,.3);background:rgba(125,196,90,.04);transform:translateY(-4px);}
+.test-card-stars{display:flex;gap:3px;margin-bottom:18px;}
+.test-card-text{font-family:var(--serif);font-size:15px;font-style:italic;line-height:1.75;color:rgba(247,249,244,.75);margin-bottom:24px;}
+.test-card-author{display:flex;align-items:center;gap:12px;}
+.test-card-avatar{width:42px;height:42px;border-radius:50%;overflow:hidden;flex-shrink:0;}
+.test-card-avatar svg{width:100%;height:100%;}
+.test-card-name{font-size:13px;font-weight:600;color:var(--bg);display:block;}
+.test-card-role{font-size:11px;color:rgba(247,249,244,.35);display:block;margin-top:2px;letter-spacing:.06em;}
+
+/* ── RESERVE ── */
+#reserve{background:var(--bg);}
+.reserve-layout{display:grid;grid-template-columns:1fr 1fr;gap:100px;align-items:start;}
+.reserve-visual{position:relative;height:620px;}
+.rv-main{position:absolute;top:0;left:0;right:0;bottom:60px;border-radius:24px;overflow:hidden;box-shadow:0 24px 60px rgba(15,26,10,.12);}
+.rv-main svg{width:100%;height:100%;}
+.rv-float{position:absolute;bottom:0;left:32px;right:32px;background:var(--white);border-radius:16px;padding:24px 28px;box-shadow:0 8px 32px rgba(15,26,10,.1);display:flex;align-items:center;gap:18px;}
+.rv-float-icon{width:48px;height:48px;border-radius:14px;background:var(--orange-pale);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.rv-float-title{font-size:14px;font-weight:600;color:var(--dark);display:block;}
+.rv-float-sub{font-size:12px;color:var(--muted);display:block;margin-top:2px;}
+.rv-float-badge{margin-left:auto;background:var(--green-pale);color:var(--green);font-size:11px;font-weight:600;padding:6px 14px;border-radius:100px;}
+.reserve-form{display:flex;flex-direction:column;gap:16px;}
+.fg{display:flex;flex-direction:column;gap:7px;}
+.fg label{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:rgba(15,26,10,.4);}
+.fg input,.fg select,.fg textarea{background:var(--white);border:1.5px solid var(--border);color:var(--dark);font-family:var(--sans);font-size:14px;padding:14px 18px;border-radius:10px;outline:none;transition:border-color .3s,box-shadow .3s;}
+.fg input::placeholder,.fg textarea::placeholder{color:rgba(15,26,10,.25);}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(45,106,31,.1);}
+.fg select option{background:var(--white);color:var(--dark);}
+.fg textarea{min-height:100px;resize:vertical;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.form-sub{width:100%;background:var(--green);color:var(--white);border:none;font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;padding:18px;border-radius:100px;cursor:none;transition:background .3s,transform .2s;box-shadow:0 6px 28px rgba(45,106,31,.3);}
+.form-sub:hover{background:var(--green-mid);transform:translateY(-2px);}
+
+/* ── FOOTER ── */
+footer{background:var(--panel);padding:80px 64px 40px;}
+.footer-top{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:60px;margin-bottom:60px;}
+.fl{font-family:var(--serif);font-size:26px;font-weight:900;letter-spacing:.18em;text-decoration:none;color:var(--bg);display:block;margin-bottom:14px;}
+.fl span{color:var(--green-light);}
+.fd{font-size:13px;color:rgba(247,249,244,.35);line-height:1.8;max-width:230px;}
+.fsc{display:flex;gap:10px;margin-top:22px;}
+.fsc a{width:38px;height:38px;border:1px solid rgba(247,249,244,.1);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:rgba(247,249,244,.35);text-decoration:none;transition:all .3s;}
+.fsc a:hover{border-color:var(--green-light);color:var(--green-light);}
+.fc h4{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:rgba(247,249,244,.25);margin-bottom:18px;}
+.fc ul{list-style:none;display:flex;flex-direction:column;gap:11px;}
+.fc ul a{font-size:13px;color:rgba(247,249,244,.4);text-decoration:none;transition:color .3s;}
+.fc ul a:hover{color:var(--green-light);}
+.footer-bottom{border-top:1px solid rgba(247,249,244,.07);padding-top:28px;display:flex;justify-content:space-between;align-items:center;}
+.fb-copy{font-size:12px;color:rgba(247,249,244,.18);}
+.fb-copy a{color:var(--green-light);text-decoration:none;}
+
+/* ── REVEAL ── */
+.reveal{opacity:0;transform:translateY(36px);transition:opacity .85s cubic-bezier(.16,1,.3,1),transform .85s cubic-bezier(.16,1,.3,1);}
+.reveal.visible{opacity:1;transform:translateY(0);}
+.reveal-l{opacity:0;transform:translateX(-36px);transition:opacity .85s cubic-bezier(.16,1,.3,1),transform .85s cubic-bezier(.16,1,.3,1);}
+.reveal-l.visible{opacity:1;transform:translateX(0);}
+.reveal-r{opacity:0;transform:translateX(36px);transition:opacity .85s cubic-bezier(.16,1,.3,1),transform .85s cubic-bezier(.16,1,.3,1);}
+.reveal-r.visible{opacity:1;transform:translateX(0);}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(28px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+
+/* ── RESPONSIVE ── */
+@media(max-width:1024px){
+  nav{padding:20px 28px;}
+  .nav-links{display:none;}
+  #hero .hero-content{padding:0 28px 80px;}
+  .hero-people{width:100%;opacity:.3;}
+  .sec,.sec-full,.dining-inner,.menu-inner,.moment-inner,.test-inner{padding:80px 28px;}
+  #testimonials{padding:80px 28px;}
+  #reserve .sec{padding:80px 28px;}
+  .about-layout,.dining-intro,.moment-inner,.reserve-layout,.test-featured{grid-template-columns:1fr;gap:48px;}
+  .dining-grid{grid-template-columns:1fr 1fr;grid-template-rows:auto;}
+  .dg-1,.dg-2,.dg-3,.dg-4,.dg-5{grid-column:span 1;height:240px;}
+  .menu-grid{grid-template-columns:1fr;}
+  .test-grid{grid-template-columns:1fr;}
+  .about-visual,.moment-scenes,.rv-main,.test-feat-visual{height:320px;}
+  .footer-top{grid-template-columns:1fr 1fr;gap:40px;}
+  footer{padding:60px 28px 32px;}
+  .strip{padding:18px 28px;gap:12px;}
+  .form-row{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<div id="cur"></div>
+<div id="cur-ring"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="ld-logo">TERRA</div>
+  <div class="ld-bar"><div class="ld-fill" id="ldFill"></div></div>
+  <div class="ld-txt">Growing something beautiful</div>
+</div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#hero" class="nav-logo">TER<span>RA</span></a>
+  <ul class="nav-links">
+    <li><a href="#dining">Experience</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#testimonials">Reviews</a></li>
+    <li><a href="#reserve" class="nav-cta">Reserve</a></li>
+  </ul>
+</nav>
+
+<!-- ══ HERO ══ -->
+<section id="hero">
+  <div class="hero-bg-img"></div>
+  <div class="hero-people">
+    <!-- Illustrated dining scene — couple at a fine restaurant table -->
+    <svg viewBox="0 0 800 900" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <radialGradient id="tableLight" cx="50%" cy="60%" r="50%">
+          <stop offset="0%" stop-color="#fde8d8" stop-opacity="0.18"/>
+          <stop offset="100%" stop-color="transparent"/>
+        </radialGradient>
+        <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0d2008"/>
+          <stop offset="100%" stop-color="#1a3a10"/>
+        </linearGradient>
+      </defs>
+      <!-- Background wall -->
+      <rect width="800" height="900" fill="url(#wallGrad)"/>
+      <!-- Ambient light -->
+      <ellipse cx="400" cy="420" rx="320" ry="280" fill="url(#tableLight)"/>
+      <!-- Hanging plant decoration -->
+      <line x1="200" y1="0" x2="200" y2="80" stroke="#2d6a1f" stroke-width="2"/>
+      <ellipse cx="200" cy="95" rx="30" ry="22" fill="#2d6a1f" opacity=".7"/>
+      <ellipse cx="185" cy="108" rx="22" ry="15" fill="#4a8f35" opacity=".8"/>
+      <ellipse cx="216" cy="112" rx="18" ry="12" fill="#7dc45a" opacity=".7"/>
+      <line x1="560" y1="0" x2="560" y2="60" stroke="#2d6a1f" stroke-width="2"/>
+      <ellipse cx="560" cy="78" rx="28" ry="20" fill="#4a8f35" opacity=".6"/>
+      <ellipse cx="546" cy="90" rx="20" ry="13" fill="#7dc45a" opacity=".7"/>
+      <!-- Candlelight glow on table -->
+      <ellipse cx="400" cy="570" rx="200" ry="40" fill="#e85d04" opacity=".06"/>
+      <!-- Table -->
+      <ellipse cx="400" cy="620" rx="200" ry="28" fill="#1a1008" opacity=".9"/>
+      <rect x="200" y="600" width="400" height="20" rx="4" fill="#1f1508"/>
+      <rect x="220" y="600" width="360" height="8" rx="2" fill="#2d1f08" opacity=".5"/>
+      <!-- White tablecloth -->
+      <ellipse cx="400" cy="600" rx="195" ry="18" fill="#f0ead8" opacity=".9"/>
+      <!-- Plates on table -->
+      <ellipse cx="290" cy="598" rx="52" ry="10" fill="#e8e0cc" opacity=".95"/>
+      <ellipse cx="290" cy="596" rx="44" ry="8" fill="#fff" opacity=".9"/>
+      <ellipse cx="290" cy="594" rx="28" ry="5" fill="#c8962a" opacity=".5"/>
+      <ellipse cx="510" cy="598" rx="52" ry="10" fill="#e8e0cc" opacity=".95"/>
+      <ellipse cx="510" cy="596" rx="44" ry="8" fill="#fff" opacity=".9"/>
+      <ellipse cx="510" cy="594" rx="28" ry="5" fill="#7dc45a" opacity=".4"/>
+      <!-- Wine glasses -->
+      <path d="M385 560 Q390 575 388 590 L387 598 L393 598 L392 590 Q390 575 395 560 Z" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.25)" stroke-width="0.5"/>
+      <ellipse cx="390" cy="600" rx="8" ry="2" fill="rgba(255,255,255,0.2)"/>
+      <path d="M405 555 Q412 572 410 588 L409 598 L415 598 L414 588 Q412 572 419 555 Z" fill="rgba(200,100,100,0.2)" stroke="rgba(255,255,255,0.2)" stroke-width="0.5"/>
+      <!-- Candle -->
+      <rect x="396" y="545" width="8" height="40" rx="4" fill="#faf6ee" opacity=".9"/>
+      <ellipse cx="400" cy="545" rx="5" ry="8" fill="#ffcc44" opacity=".9"/>
+      <ellipse cx="400" cy="542" rx="3" ry="5" fill="#ff8800" opacity=".7"/>
+      <!-- Person LEFT — woman, elegant, dark skin, natural hair -->
+      <!-- Body/dress -->
+      <path d="M175 580 Q185 560 210 548 Q230 540 250 542 Q270 544 280 560 Q290 575 288 600 L162 600 Z" fill="#1a0a05"/>
+      <!-- Dress details -->
+      <path d="M210 548 Q230 538 250 542 Q260 545 268 554" fill="none" stroke="#2d1508" stroke-width="2"/>
+      <!-- Neck -->
+      <rect x="222" y="510" width="16" height="40" rx="8" fill="#3d2010"/>
+      <!-- Head -->
+      <ellipse cx="230" cy="500" rx="32" ry="36" fill="#2d1508"/>
+      <!-- Face features -->
+      <ellipse cx="221" cy="496" rx="5" ry="7" fill="#1a0a05"/><!-- left eye -->
+      <ellipse cx="239" cy="496" rx="5" ry="7" fill="#1a0a05"/>
+      <ellipse cx="221" cy="495" rx="3" ry="4" fill="#4a2010"/>
+      <ellipse cx="239" cy="495" rx="3" ry="4" fill="#4a2010"/>
+      <!-- eye whites -->
+      <ellipse cx="220" cy="494" rx="2" ry="2.5" fill="white" opacity=".8"/>
+      <ellipse cx="238" cy="494" rx="2" ry="2.5" fill="white" opacity=".8"/>
+      <!-- smile -->
+      <path d="M222 508 Q230 514 238 508" fill="none" stroke="#5a2810" stroke-width="1.5" stroke-linecap="round"/>
+      <!-- lips -->
+      <path d="M222 507 Q230 512 238 507" fill="#8b3a20" stroke="none"/>
+      <!-- Natural hair -->
+      <ellipse cx="230" cy="472" rx="40" ry="35" fill="#0a0504"/>
+      <ellipse cx="210" cy="480" rx="18" ry="22" fill="#0d0806"/>
+      <ellipse cx="250" cy="480" rx="18" ry="22" fill="#0d0806"/>
+      <ellipse cx="230" cy="458" rx="22" ry="18" fill="#080403"/>
+      <!-- Earrings -->
+      <circle cx="198" cy="505" r="5" fill="#c8962a" opacity=".9"/>
+      <circle cx="262" cy="505" r="5" fill="#c8962a" opacity=".9"/>
+      <!-- Arms -->
+      <path d="M175 565 Q155 578 148 600 L175 600 Z" fill="#2d1508"/>
+      <path d="M280 565 Q298 578 300 595 L286 600 Z" fill="#2d1508"/>
+      <!-- Hand reaching for glass -->
+      <path d="M298 592 Q308 588 318 585 Q328 582 330 590" fill="none" stroke="#2d1508" stroke-width="8" stroke-linecap="round"/>
+      <!-- Person RIGHT — man, lighter skin, suit -->
+      <!-- Suit body -->
+      <path d="M520 580 Q530 558 555 546 Q575 538 600 540 Q625 542 635 558 Q645 574 640 600 L510 600 Z" fill="#1c2830"/>
+      <!-- Shirt/tie -->
+      <path d="M572 546 L578 560 L575 600 L585 600 L582 560 L588 546" fill="#f0ead8" opacity=".9"/>
+      <path d="M578 554 L582 572 L580 590" fill="#c8962a" stroke="none"/>
+      <!-- Neck -->
+      <rect x="572" y="510" width="16" height="38" rx="8" fill="#c8a070"/>
+      <!-- Head -->
+      <ellipse cx="580" cy="498" rx="32" ry="36" fill="#c8a070"/>
+      <!-- Hair -->
+      <ellipse cx="580" cy="472" rx="32" ry="20" fill="#1a1008"/>
+      <rect x="548" y="472" width="64" height="12" rx="4" fill="#1a1008"/>
+      <!-- Face -->
+      <ellipse cx="571" cy="494" rx="5" ry="6" fill="#5a3820"/>
+      <ellipse cx="589" cy="494" rx="5" ry="6" fill="#5a3820"/>
+      <ellipse cx="570" cy="493" rx="2.5" ry="3" fill="white" opacity=".7"/>
+      <ellipse cx="588" cy="493" rx="2.5" ry="3" fill="white" opacity=".7"/>
+      <path d="M571 506 Q580 512 589 506" fill="none" stroke="#7a5030" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M572 505 Q580 510 588 505" fill="#8b5035" opacity=".8"/>
+      <!-- Beard -->
+      <path d="M560 505 Q580 520 600 505 Q598 515 580 522 Q562 515 560 505" fill="#0d0804" opacity=".6"/>
+      <!-- Arms -->
+      <path d="M520 568 Q504 580 500 600 L528 600 Z" fill="#1c2830"/>
+      <path d="M636 568 Q652 580 654 600 L630 600 Z" fill="#1c2830"/>
+      <!-- Hand reaching toward woman, romantic -->
+      <path d="M504 595 Q490 588 478 582 Q465 578 460 586" fill="none" stroke="#c8a070" stroke-width="8" stroke-linecap="round"/>
+      <!-- Hands meeting in middle -->
+      <ellipse cx="340" cy="592" rx="16" ry="8" fill="#2d1508" opacity=".8"/>
+      <ellipse cx="356" cy="590" rx="14" ry="8" fill="#c8a070" opacity=".8"/>
+      <!-- Foliage / plants in background -->
+      <ellipse cx="80" cy="400" rx="55" ry="80" fill="#1a3a10" opacity=".5"/>
+      <ellipse cx="60" cy="380" rx="38" ry="55" fill="#2d6a1f" opacity=".4"/>
+      <ellipse cx="720" cy="380" rx="55" ry="75" fill="#1a3a10" opacity=".4"/>
+      <ellipse cx="740" cy="360" rx="38" ry="50" fill="#2d6a1f" opacity=".35"/>
+      <!-- Subtle bokeh circles -->
+      <circle cx="120" cy="200" r="18" fill="#c8962a" opacity=".06"/>
+      <circle cx="650" cy="150" r="24" fill="#7dc45a" opacity=".07"/>
+      <circle cx="700" cy="300" r="14" fill="#c8962a" opacity=".05"/>
+      <circle cx="100" cy="450" r="20" fill="#7dc45a" opacity=".05"/>
+    </svg>
+  </div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-tag">Lagos Island · Farm to Table</div>
+    <h1 class="hero-title">TERRA<em>where earth meets plate</em></h1>
+    <p class="hero-sub">A restaurant grown from Nigerian soil. Every ingredient harvested at dawn. Every dish a conversation between land and sea.</p>
+    <div class="hero-btns">
+      <a href="#menu" class="btn-fill">Explore Menu</a>
+      <a href="#about" class="btn-line">Our Story</a>
+    </div>
+  </div>
+  <div class="hero-scroll"><div class="scroll-line"></div><span class="scroll-txt">Scroll</span></div>
+</section>
+
+<!-- STRIP -->
+<div class="strip reveal">
+  <div class="strip-item"><span>🏆</span> Best Restaurant Lagos 2024</div>
+  <div class="strip-item"><span>🌿</span> Certified Organic Farm</div>
+  <div class="strip-item"><span>⭐</span> Michelin Recommended</div>
+  <div class="strip-item"><span>🇳🇬</span> Proudly Nigerian</div>
+  <div class="strip-item"><span>🌱</span> 40 Acres · Zero Waste</div>
+</div>
+
+<!-- ══ DINING SCENE ══ -->
+<div id="dining">
+<div class="dining-inner">
+  <div class="dining-intro">
+    <div class="reveal-l">
+      <p class="eyebrow">The Atmosphere</p>
+      <h2 class="heading">Moments worth <em>savouring</em></h2>
+    </div>
+    <p class="reveal-r" style="font-size:15px;color:var(--muted);line-height:1.9;max-width:420px;align-self:end;">From intimate anniversary dinners to joyful birthday gatherings — TERRA sets the stage for the memories you'll carry forever.</p>
+  </div>
+  <!-- Photo mosaic with illustrated people scenes -->
+  <div class="dining-grid reveal">
+    <!-- Card 1: Group of friends -->
+    <div class="dg-1">
+      <div class="dining-card">
+        <svg viewBox="0 0 400 640" xmlns="http://www.w3.org/2000/svg">
+          <rect width="400" height="640" fill="#0d2210"/>
+          <rect x="0" y="400" width="400" height="240" fill="#0a1a08" opacity=".8"/>
+          <!-- Table -->
+          <ellipse cx="200" cy="540" rx="180" ry="28" fill="#1a1008"/>
+          <ellipse cx="200" cy="525" rx="178" ry="16" fill="#f0ead8" opacity=".85"/>
+          <!-- 3 friends laughing -->
+          <!-- Person 1 - left, dark skin woman -->
+          <ellipse cx="80" cy="440" rx="26" ry="30" fill="#1a0a05"/>
+          <ellipse cx="80" cy="418" rx="28" ry="22" fill="#0a0504"/>
+          <rect x="68" y="468" width="24" height="12" rx="6" fill="#1a0a05"/>
+          <path d="M40 480 Q60 470 68 475 L72 525 L40 525 Z" fill="#c8962a"/>
+          <path d="M104 475 Q120 468 140 478 L140 525 L88 525 Z" fill="#c8962a"/>
+          <path d="M68 498 Q80 506 92 498" fill="none" stroke="#8b3a20" stroke-width="2" stroke-linecap="round"/>
+          <!-- Person 2 - middle, lighter skin man laughing -->
+          <ellipse cx="200" cy="435" rx="27" ry="30" fill="#c8a070"/>
+          <ellipse cx="200" cy="414" rx="26" ry="18" fill="#1a1008"/>
+          <rect x="188" y="463" width="24" height="12" rx="6" fill="#c8a070"/>
+          <path d="M155 478 Q175 465 188 472 L185 525 L155 525 Z" fill="#1c2830"/>
+          <path d="M212 472 Q228 465 246 478 L246 525 L215 525 Z" fill="#1c2830"/>
+          <path d="M188 450 Q200 458 212 448" fill="none" stroke="#8b5035" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- laugh lines -->
+          <path d="M183 443 Q180 450 183 455" fill="none" stroke="#a07050" stroke-width="1" opacity=".5"/>
+          <path d="M217 443 Q220 450 217 455" fill="none" stroke="#a07050" stroke-width="1" opacity=".5"/>
+          <!-- Person 3 - right, medium skin woman -->
+          <ellipse cx="322" cy="440" rx="25" ry="29" fill="#8b5530"/>
+          <ellipse cx="322" cy="420" rx="30" ry="28" fill="#2d1508"/>
+          <rect x="310" y="467" width="24" height="12" rx="6" fill="#8b5530"/>
+          <path d="M278 480 Q298 468 310 474 L305 525 L275 525 Z" fill="#4a2050"/>
+          <path d="M334 474 Q350 468 370 480 L370 525 L334 525 Z" fill="#4a2050"/>
+          <path d="M312 455 Q322 461 332 455" fill="none" stroke="#6b3820" stroke-width="2" stroke-linecap="round"/>
+          <!-- Wine glasses on table -->
+          <path d="M148 490 Q152 505 150 518 L149 525 L155 525 L154 518 Q152 505 156 490 Z" fill="rgba(200,100,100,0.25)" stroke="rgba(255,255,255,0.3)" stroke-width="0.5"/>
+          <path d="M192 485 Q196 502 194 518 L193 525 L199 525 L198 518 Q196 502 200 485 Z" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.25)" stroke-width="0.5"/>
+          <path d="M245 490 Q249 506 247 518 L246 525 L252 525 L251 518 Q249 506 253 490 Z" fill="rgba(125,196,90,0.2)" stroke="rgba(255,255,255,0.25)" stroke-width="0.5"/>
+          <!-- Plants -->
+          <ellipse cx="360" cy="200" rx="40" ry="60" fill="#1a3a10" opacity=".6"/>
+          <ellipse cx="340" cy="180" rx="28" ry="42" fill="#2d6a1f" opacity=".5"/>
+          <ellipse cx="30" cy="300" rx="35" ry="55" fill="#1a3a10" opacity=".4"/>
+          <!-- Candle glow -->
+          <ellipse cx="200" cy="510" rx="60" ry="12" fill="#e85d04" opacity=".1"/>
+        </svg>
+        <div class="dining-card-label">Friends' Dinner</div>
+      </div>
+    </div>
+    <!-- Card 2: Solo diner, elegant -->
+    <div class="dg-2">
+      <div class="dining-card">
+        <svg viewBox="0 0 380 320" xmlns="http://www.w3.org/2000/svg">
+          <rect width="380" height="320" fill="#1a3a0e"/>
+          <rect x="0" y="200" width="380" height="120" fill="#0a1a06" opacity=".9"/>
+          <ellipse cx="190" cy="295" rx="160" ry="20" fill="#1a1008"/>
+          <ellipse cx="190" cy="282" rx="156" ry="14" fill="#f0ead8" opacity=".8"/>
+          <!-- Elegant woman, reading menu -->
+          <ellipse cx="190" cy="195" rx="25" ry="28" fill="#5a2d10"/>
+          <ellipse cx="190" cy="175" rx="27" ry="24" fill="#0a0504"/>
+          <rect x="179" y="221" width="22" height="12" rx="6" fill="#5a2d10"/>
+          <path d="M145 230 Q165 218 179 224 L176 282 L145 282 Z" fill="#8b1a3a"/>
+          <path d="M201 224 Q218 218 238 230 L238 282 L205 282 Z" fill="#8b1a3a"/>
+          <!-- Arms up, holding menu card -->
+          <path d="M145 240 Q128 248 122 265" fill="none" stroke="#5a2d10" stroke-width="10" stroke-linecap="round"/>
+          <path d="M238 240 Q255 248 260 265" fill="none" stroke="#5a2d10" stroke-width="10" stroke-linecap="round"/>
+          <rect x="120" y="225" width="140" height="90" rx="6" fill="#f5f0e0" opacity=".9"/>
+          <rect x="128" y="232" width="124" height="2" rx="1" fill="#2d1508" opacity=".2"/>
+          <rect x="128" y="240" width="100" height="2" rx="1" fill="#2d1508" opacity=".15"/>
+          <rect x="128" y="248" width="110" height="2" rx="1" fill="#2d1508" opacity=".15"/>
+          <!-- Face -->
+          <ellipse cx="182" cy="192" rx="4" ry="5" fill="#2d1508"/>
+          <ellipse cx="198" cy="192" rx="4" ry="5" fill="#2d1508"/>
+          <path d="M182 205 Q190 210 198 205" fill="none" stroke="#6b2808" stroke-width="1.5" stroke-linecap="round"/>
+          <!-- Earrings -->
+          <circle cx="164" cy="200" r="5" fill="#c8962a"/>
+          <circle cx="216" cy="200" r="5" fill="#c8962a"/>
+          <!-- Plate on table -->
+          <ellipse cx="190" cy="280" rx="55" ry="9" fill="#e0d8c0" opacity=".9"/>
+          <ellipse cx="190" cy="278" rx="42" ry="7" fill="#fff" opacity=".85"/>
+          <!-- Plants bg -->
+          <ellipse cx="340" cy="120" rx="50" ry="70" fill="#1a3a10" opacity=".5"/>
+          <ellipse cx="30" cy="150" rx="42" ry="60" fill="#2d6a1f" opacity=".4"/>
+        </svg>
+        <div class="dining-card-label">Quiet Evenings</div>
+      </div>
+    </div>
+    <!-- Card 3: Food closeup -->
+    <div class="dg-3">
+      <div class="dining-card">
+        <svg viewBox="0 0 280 320" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="plateGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fde8d8" stop-opacity="0.3"/>
+              <stop offset="100%" stop-color="transparent"/>
+            </radialGradient>
+          </defs>
+          <rect width="280" height="320" fill="#0d1a08"/>
+          <rect x="0" y="150" width="280" height="170" fill="#060e04"/>
+          <!-- Plate -->
+          <ellipse cx="140" cy="240" rx="110" ry="20" fill="rgba(200,150,42,.15)"/>
+          <ellipse cx="140" cy="232" rx="108" ry="18" fill="#e8dfc8" opacity=".95"/>
+          <ellipse cx="140" cy="228" rx="96" ry="15" fill="#fff" opacity=".9"/>
+          <!-- Food — beautiful Nigerian dish presentation -->
+          <!-- Rice mound -->
+          <ellipse cx="140" cy="220" rx="40" ry="12" fill="#c8962a" opacity=".7"/>
+          <!-- Protein -->
+          <path d="M118 218 Q132 208 150 210 Q162 212 165 222 Q162 230 148 232 Q130 232 118 225 Z" fill="#8b4a1a"/>
+          <path d="M120 218 Q134 210 150 212 Q160 213 163 220" fill="none" stroke="#c8962a" stroke-width="1.5" opacity=".6"/>
+          <!-- Herbs -->
+          <circle cx="155" cy="210" r="5" fill="#4a8f35"/>
+          <circle cx="162" cy="214" r="4" fill="#7dc45a"/>
+          <circle cx="148" cy="207" r="3" fill="#4a8f35"/>
+          <!-- Sauce swirl -->
+          <path d="M108 228 Q120 222 132 226 Q144 230 152 224" fill="none" stroke="#e85d04" stroke-width="2" opacity=".6"/>
+          <path d="M170 226 Q178 222 182 230" fill="none" stroke="#c8962a" stroke-width="1.5" opacity=".5"/>
+          <!-- Hand reaching in to garnish - chef's hands -->
+          <path d="M220 160 Q240 170 258 185 Q265 192 260 200" fill="none" stroke="#5a2d10" stroke-width="16" stroke-linecap="round"/>
+          <circle cx="258" cy="200" r="10" fill="#5a2d10"/>
+          <!-- Tweezer holding herb -->
+          <path d="M248 195 L262 182" stroke="#c0a050" stroke-width="2" stroke-linecap="round"/>
+          <path d="M252 195 L266 182" stroke="#c0a050" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="262" cy="180" r="4" fill="#4a8f35"/>
+          <!-- bokeh -->
+          <circle cx="60" cy="80" r="24" fill="#7dc45a" opacity=".07"/>
+          <circle cx="220" cy="60" r="18" fill="#c8962a" opacity=".08"/>
+          <circle cx="40" cy="200" r="14" fill="#e85d04" opacity=".06"/>
+        </svg>
+        <div class="dining-card-label">Chef's Craft</div>
+      </div>
+    </div>
+    <!-- Card 4: Family celebration -->
+    <div class="dg-4">
+      <div class="dining-card">
+        <svg viewBox="0 0 580 280" xmlns="http://www.w3.org/2000/svg">
+          <rect width="580" height="280" fill="#0a1f06"/>
+          <!-- Long banquet table -->
+          <ellipse cx="290" cy="248" rx="260" ry="22" fill="#1a1008"/>
+          <ellipse cx="290" cy="237" rx="258" ry="15" fill="#f0ead8" opacity=".8"/>
+          <!-- Candles down the table -->
+          <rect x="148" y="210" width="6" height="28" rx="3" fill="#faf0e0" opacity=".9"/>
+          <ellipse cx="151" cy="210" rx="4" ry="6" fill="#ffcc44" opacity=".9"/>
+          <rect x="284" y="205" width="6" height="32" rx="3" fill="#faf0e0" opacity=".9"/>
+          <ellipse cx="287" cy="205" rx="4" ry="7" fill="#ffcc44" opacity=".9"/>
+          <rect x="424" y="210" width="6" height="28" rx="3" fill="#faf0e0" opacity=".9"/>
+          <ellipse cx="427" cy="210" rx="4" ry="6" fill="#ffcc44" opacity=".9"/>
+          <!-- 5 people around table -->
+          <!-- Person 1 far left -->
+          <ellipse cx="62" cy="194" rx="20" ry="23" fill="#1a0a05"/>
+          <ellipse cx="62" cy="176" rx="22" ry="18" fill="#080304"/>
+          <path d="M30 210 Q48 200 56 205 L54 237 L30 237 Z" fill="#1c2830"/>
+          <path d="M68 205 Q80 200 96 210 L96 237 L68 237 Z" fill="#1c2830"/>
+          <!-- Person 2 -->
+          <ellipse cx="172" cy="188" rx="22" ry="25" fill="#8b5530"/>
+          <ellipse cx="172" cy="168" rx="24" ry="20" fill="#2d1508"/>
+          <path d="M138 205 Q156 193 168 198 L165 237 L136 237 Z" fill="#8b1a3a"/>
+          <path d="M176 198 Q190 193 208 205 L208 237 L178 237 Z" fill="#8b1a3a"/>
+          <!-- Person 3 center - standing/raising glass -->
+          <ellipse cx="290" cy="182" rx="24" ry="27" fill="#c8a070"/>
+          <ellipse cx="290" cy="161" rx="23" ry="17" fill="#1a1008"/>
+          <path d="M255 200 Q272 186 284 192 L282 237 L255 237 Z" fill="#1c4a2a"/>
+          <path d="M296 192 Q310 186 328 200 L328 237 L298 237 Z" fill="#1c4a2a"/>
+          <!-- Raised arm with glass -->
+          <path d="M255 205 Q238 195 225 185 Q218 180 220 172" fill="none" stroke="#c8a070" stroke-width="10" stroke-linecap="round"/>
+          <path d="M216 165 Q218 158 226 158 Q232 158 232 165 Q230 175 224 178" fill="rgba(200,150,200,0.3)" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+          <!-- Person 4 -->
+          <ellipse cx="412" cy="188" rx="22" ry="25" fill="#3d1a08"/>
+          <ellipse cx="412" cy="168" rx="20" ry="16" fill="#0a0504"/>
+          <path d="M377 205 Q394 192 408 198 L406 237 L376 237 Z" fill="#c8962a"/>
+          <path d="M416 198 Q430 193 448 205 L448 237 L418 237 Z" fill="#c8962a"/>
+          <path d="M402 200 Q412 207 422 200" fill="none" stroke="#6b2808" stroke-width="1.5" stroke-linecap="round"/>
+          <!-- Person 5 far right -->
+          <ellipse cx="522" cy="194" rx="21" ry="24" fill="#7a4520"/>
+          <ellipse cx="522" cy="174" rx="26" ry="26" fill="#2d1508"/>
+          <ellipse cx="506" cy="184" rx="14" ry="18" fill="#0d0504"/>
+          <path d="M487 210 Q504 198 518 204 L516 237 L487 237 Z" fill="#4a1a50"/>
+          <path d="M526 204 Q540 198 555 210 L556 237 L528 237 Z" fill="#4a1a50"/>
+          <!-- Plates/food along table -->
+          <ellipse cx="110" cy="235" rx="38" ry="6" fill="#e0d8c0" opacity=".8"/>
+          <ellipse cx="230" cy="234" rx="38" ry="6" fill="#e0d8c0" opacity=".8"/>
+          <ellipse cx="350" cy="234" rx="38" ry="6" fill="#e0d8c0" opacity=".8"/>
+          <ellipse cx="470" cy="234" rx="38" ry="6" fill="#e0d8c0" opacity=".8"/>
+          <!-- Plants bg -->
+          <ellipse cx="540" cy="100" rx="48" ry="65" fill="#1a3a10" opacity=".5"/>
+          <ellipse cx="20" cy="100" rx="42" ry="58" fill="#2d6a1f" opacity=".4"/>
+        </svg>
+        <div class="dining-card-label">Family Celebrations</div>
+      </div>
+    </div>
+    <!-- Card 5: Couple + food -->
+    <div class="dg-5">
+      <div class="dining-card">
+        <svg viewBox="0 0 380 280" xmlns="http://www.w3.org/2000/svg">
+          <rect width="380" height="280" fill="#1a3a10"/>
+          <rect x="0" y="160" width="380" height="120" fill="#0d2008" opacity=".9"/>
+          <ellipse cx="190" cy="258" rx="160" ry="18" fill="#1a1008"/>
+          <ellipse cx="190" cy="247" rx="158" ry="13" fill="#f0ead8" opacity=".82"/>
+          <!-- Couple sharing dessert — joyful -->
+          <!-- Woman left -->
+          <ellipse cx="120" cy="162" rx="24" ry="27" fill="#2d1508"/>
+          <ellipse cx="120" cy="142" rx="26" ry="22" fill="#0a0504"/>
+          <rect x="108" y="187" width="24" height="12" rx="6" fill="#2d1508"/>
+          <path d="M80 198 Q98 186 108 192 L106 247 L78 247 Z" fill="#e85d04"/>
+          <path d="M132 192 Q148 186 164 198 L164 247 L136 247 Z" fill="#e85d04"/>
+          <path d="M110 175 Q120 181 130 174" fill="none" stroke="#6b2808" stroke-width="1.8" stroke-linecap="round"/>
+          <ellipse cx="104" cy="167" rx="4" ry="5" fill="#1a0804"/>
+          <ellipse cx="136" cy="167" rx="4" ry="5" fill="#1a0804"/>
+          <!-- natural hair -->
+          <ellipse cx="120" cy="128" rx="30" ry="22" fill="#050302"/>
+          <ellipse cx="104" cy="138" rx="16" ry="20" fill="#080403"/>
+          <ellipse cx="136" cy="138" rx="16" ry="20" fill="#080403"/>
+          <!-- Man right -->
+          <ellipse cx="264" cy="158" rx="24" ry="27" fill="#c8a070"/>
+          <ellipse cx="264" cy="138" rx="22" ry="16" fill="#1c1208"/>
+          <rect x="252" y="183" width="24" height="12" rx="6" fill="#c8a070"/>
+          <path d="M220 196 Q238 183 252 189 L250 247 L220 247 Z" fill="#1c2830"/>
+          <path d="M276 189 Q292 183 308 196 L308 247 L278 247 Z" fill="#1c2830"/>
+          <path d="M252 170 Q264 177 276 170" fill="none" stroke="#8b5035" stroke-width="1.8" stroke-linecap="round"/>
+          <ellipse cx="255" cy="154" rx="4" ry="5" fill="#5a3820"/>
+          <ellipse cx="273" cy="154" rx="4" ry="5" fill="#5a3820"/>
+          <!-- Shared dessert bowl between them -->
+          <ellipse cx="192" cy="244" rx="44" ry="8" fill="#e0d8c0" opacity=".9"/>
+          <ellipse cx="192" cy="240" rx="38" ry="7" fill="#fff" opacity=".9"/>
+          <ellipse cx="192" cy="237" rx="22" ry="5" fill="#c8962a" opacity=".5"/>
+          <!-- Two spoons reaching for bowl -->
+          <path d="M140 228 Q162 235 176 240" fill="none" stroke="#c8a070" stroke-width="5" stroke-linecap="round"/>
+          <path d="M244 228 Q222 235 208 240" fill="none" stroke="#2d1508" stroke-width="5" stroke-linecap="round"/>
+          <!-- Candle -->
+          <rect x="188" y="215" width="6" height="25" rx="3" fill="#faf0e0" opacity=".9"/>
+          <ellipse cx="191" cy="215" rx="4" ry="6" fill="#ffcc44" opacity=".9"/>
+          <!-- Plants -->
+          <ellipse cx="350" cy="90" rx="38" ry="55" fill="#2d6a1f" opacity=".4"/>
+          <ellipse cx="20" cy="120" rx="34" ry="48" fill="#1a3a10" opacity=".4"/>
+        </svg>
+        <div class="dining-card-label">Date Night</div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══ ABOUT ══ -->
+<section id="about" class="sec" style="background:var(--white);max-width:100%;padding:120px 64px;">
+<div style="max-width:1400px;margin:0 auto;">
+<div class="about-layout">
+  <div class="about-visual reveal-l">
+    <div class="about-main-card">
+      <!-- Chef at work illustration -->
+      <svg viewBox="0 0 500 530" xmlns="http://www.w3.org/2000/svg">
+        <rect width="500" height="530" fill="#d4edca"/>
+        <rect x="0" y="340" width="500" height="190" fill="#b8dba8" opacity=".6"/>
+        <!-- Kitchen counter -->
+        <rect x="50" y="360" width="400" height="20" rx="4" fill="#8b6a3a"/>
+        <rect x="50" y="360" width="400" height="6" rx="2" fill="#c8a070" opacity=".5"/>
+        <!-- Chef — dark skin, white uniform, toque -->
+        <!-- Body -->
+        <path d="M185 340 Q200 320 250 315 Q300 320 315 340 Q325 370 320 390 L180 390 Z" fill="#f0ead8"/>
+        <!-- Chef coat details -->
+        <path d="M240 315 L244 340 L248 360 L252 340 L256 315" fill="none" stroke="#e0d8c0" stroke-width="1.5"/>
+        <circle cx="238" cy="328" r="3" fill="#d4cabb"/>
+        <circle cx="238" cy="340" r="3" fill="#d4cabb"/>
+        <circle cx="238" cy="352" r="3" fill="#d4cabb"/>
+        <!-- Neck -->
+        <rect x="238" y="285" width="24" height="32" rx="12" fill="#1a0a05"/>
+        <!-- Head -->
+        <ellipse cx="250" cy="270" rx="38" ry="42" fill="#1a0a05"/>
+        <!-- Toque (chef hat) -->
+        <ellipse cx="250" cy="232" rx="36" ry="14" fill="#f0ead8"/>
+        <rect x="214" y="218" width="72" height="26" rx="4" fill="#f0ead8"/>
+        <ellipse cx="250" cy="218" rx="38" ry="18" fill="#ffffff"/>
+        <rect x="216" y="210" width="68" height="30" rx="12" fill="#ffffff"/>
+        <ellipse cx="250" cy="210" rx="38" ry="24" fill="#ffffff"/>
+        <!-- Face -->
+        <ellipse cx="238" cy="268" rx="6" ry="7" fill="#0a0504"/>
+        <ellipse cx="262" cy="268" rx="6" ry="7" fill="#0a0504"/>
+        <ellipse cx="237" cy="267" rx="3.5" ry="4" fill="rgba(255,255,255,0.7)"/>
+        <ellipse cx="261" cy="267" rx="3.5" ry="4" fill="rgba(255,255,255,0.7)"/>
+        <path d="M238 283 Q250 291 262 283" fill="none" stroke="#2d1508" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M239 282 Q250 289 261 282" fill="#5a2010" stroke="none" opacity=".7"/>
+        <!-- Arms -->
+        <path d="M185 348 Q160 355 148 365" fill="none" stroke="#1a0a05" stroke-width="20" stroke-linecap="round"/>
+        <path d="M315 348 Q340 355 352 365" fill="none" stroke="#1a0a05" stroke-width="20" stroke-linecap="round"/>
+        <!-- Hands working with herbs -->
+        <ellipse cx="148" cy="365" rx="14" ry="12" fill="#1a0a05"/>
+        <ellipse cx="352" cy="365" rx="14" ry="12" fill="#1a0a05"/>
+        <!-- Herbs in hands -->
+        <path d="M134 358 Q138 350 142 355 Q146 348 150 354" fill="none" stroke="#4a8f35" stroke-width="3" stroke-linecap="round"/>
+        <path d="M340 355 Q346 348 350 354 Q354 347 358 353" fill="none" stroke="#4a8f35" stroke-width="3" stroke-linecap="round"/>
+        <!-- Cutting board on counter -->
+        <rect x="140" y="355" width="220" height="16" rx="4" fill="#c8a070" opacity=".9"/>
+        <rect x="148" y="357" width="200" height="8" rx="2" fill="#d4b88a" opacity=".6"/>
+        <!-- Vegetables on board -->
+        <circle cx="190" cy="358" r="8" fill="#7dc45a" opacity=".8"/>
+        <circle cx="210" cy="356" r="6" fill="#e85d04" opacity=".7"/>
+        <circle cx="230" cy="358" r="7" fill="#c8962a" opacity=".7"/>
+        <circle cx="252" cy="356" r="5" fill="#4a8f35" opacity=".8"/>
+        <circle cx="270" cy="358" r="8" fill="#7dc45a" opacity=".7"/>
+        <circle cx="290" cy="356" r="6" fill="#e85d04" opacity=".6"/>
+        <!-- Kitchen background details -->
+        <rect x="80" y="180" width="340" height="160" rx="4" fill="#b8dba8" opacity=".4"/>
+        <rect x="90" y="190" width="80" height="50" rx="3" fill="#8abf78" opacity=".3"/>
+        <rect x="180" y="190" width="80" height="50" rx="3" fill="#8abf78" opacity=".3"/>
+        <rect x="270" y="190" width="80" height="50" rx="3" fill="#8abf78" opacity=".3"/>
+        <!-- Hanging pots -->
+        <circle cx="150" cy="130" r="22" fill="#8b6a3a" opacity=".6"/>
+        <circle cx="250" cy="120" r="26" fill="#6b4a2a" opacity=".5"/>
+        <circle cx="350" cy="130" r="22" fill="#8b6a3a" opacity=".6"/>
+        <rect x="145" y="80" width="4" height="50" rx="2" fill="#5a3a1a" opacity=".5"/>
+        <rect x="245" y="70" width="4" height="50" rx="2" fill="#5a3a1a" opacity=".5"/>
+        <rect x="345" y="80" width="4" height="50" rx="2" fill="#5a3a1a" opacity=".5"/>
+        <!-- Hanging herbs/plants -->
+        <path d="M100 60 Q110 90 105 120" stroke="#2d6a1f" stroke-width="2" fill="none"/>
+        <ellipse cx="100" cy="55" rx="15" ry="10" fill="#4a8f35" opacity=".7"/>
+        <path d="M400 70 Q410 100 406 130" stroke="#2d6a1f" stroke-width="2" fill="none"/>
+        <ellipse cx="400" cy="65" rx="15" ry="10" fill="#4a8f35" opacity=".6"/>
+      </svg>
+    </div>
+    <div class="about-accent-card">
+      <div class="aac-num counter" data-target="40">0+</div>
+      <div class="aac-label">Acres Farmed</div>
+    </div>
+    <div class="about-pill">
+      <span class="pill-dot"></span> Open Tonight
+    </div>
+  </div>
+  <div class="reveal-r">
+    <p class="eyebrow">Our Philosophy</p>
+    <h2 class="heading">Food is a<br>conversation<br>with the <em>earth</em></h2>
+    <div class="about-body">
+      <p>TERRA was born from a simple conviction — that the most extraordinary meals begin not in the kitchen, but in the soil. Our 40-acre farm in Ogun State grows every ingredient you'll taste on your plate.</p>
+      <p>We follow the seasons. We honour the land. We celebrate Nigerian biodiversity that the world has yet to discover. No imports. No shortcuts. Just food as nature intended, served in its most luminous form.</p>
+    </div>
+    <div class="about-stats">
+      <div><div class="stat-num counter" data-target="120">0</div><div class="stat-label">Ingredients Grown</div></div>
+      <div><div class="stat-num counter" data-target="7">0</div><div class="stat-label">Years of Harvest</div></div>
+      <div><div class="stat-num counter" data-target="5000">0</div><div class="stat-label">Guests Served</div></div>
+      <div><div class="stat-num counter" data-target="98">0</div><div class="stat-label">% Satisfaction</div></div>
+    </div>
+  </div>
+</div>
+</div>
+</section>
+
+<!-- ══ MENU ══ -->
+<div id="menu">
+<div class="menu-inner">
+  <div class="menu-top reveal">
+    <div>
+      <p class="eyebrow" style="color:var(--green-light);"><span style="background:var(--green-light);"></span>Tonight's Harvest</p>
+      <h2 class="heading heading-white">This Season's<br><em>Signatures</em></h2>
+    </div>
+    <p class="menu-note">Our menu shifts with what the farm yields. These are this week's finest.</p>
+  </div>
+  <div class="menu-grid">
+    <div class="menu-card reveal" data-delay="0"><div class="mc-bar"></div><div class="mc-num">01</div><div class="mc-season">🌱 Starter</div><h3 class="mc-name">Ede Leaf Consommé</h3><p class="mc-desc">A clarified broth of taro leaf and forest mushrooms, with farm herbs and cold-pressed palm oil.</p><div class="mc-foot"><span class="mc-price">₦8,500</span><span class="mc-tag">Vegan</span></div></div>
+    <div class="menu-card reveal" data-delay="100"><div class="mc-bar"></div><div class="mc-num">02</div><div class="mc-season">🔥 Main</div><h3 class="mc-name">Oha-Smoked Lamb</h3><p class="mc-desc">Slow-roasted Fulani lamb, smoke-finished with oha leaves, served over roasted yam purée and bitter leaf jus.</p><div class="mc-foot"><span class="mc-price">₦28,000</span><span class="mc-tag">Chef's Choice</span></div></div>
+    <div class="menu-card reveal" data-delay="200"><div class="mc-bar"></div><div class="mc-num">03</div><div class="mc-season">🍃 Main</div><h3 class="mc-name">Akara-Crusted Barramundi</h3><p class="mc-desc">Atlantic barramundi in a bean flour crust, with dried crayfish sauce, garden tomatoes and fresh uziza.</p><div class="mc-foot"><span class="mc-price">₦22,500</span><span class="mc-tag">Signature</span></div></div>
+    <div class="menu-card reveal" data-delay="0"><div class="mc-bar"></div><div class="mc-num">04</div><div class="mc-season">🌾 Side</div><h3 class="mc-name">Jollof Stone Rice</h3><p class="mc-desc">Heritage stone rice in a reduction of fire-roasted peppers, topped with crispy shallots and farm herbs.</p><div class="mc-foot"><span class="mc-price">₦6,000</span><span class="mc-tag">Shareable</span></div></div>
+    <div class="menu-card reveal" data-delay="100"><div class="mc-bar"></div><div class="mc-num">05</div><div class="mc-season">🍯 Dessert</div><h3 class="mc-name">Tiger Nut Panna Cotta</h3><p class="mc-desc">Silken tiger nut milk set with agar, draped in warm tamarind caramel and sesame praline.</p><div class="mc-foot"><span class="mc-price">₦9,500</span><span class="mc-tag">Dairy-Free</span></div></div>
+    <div class="menu-card reveal" data-delay="200"><div class="mc-bar"></div><div class="mc-num">06</div><div class="mc-season">🍹 Drink</div><h3 class="mc-name">Zobo Garden Spritz</h3><p class="mc-desc">House-fermented hibiscus with ginger, lemongrass, and elderflower. Non-alcoholic and transcendent.</p><div class="mc-foot"><span class="mc-price">₦4,200</span><span class="mc-tag">Non-Alcoholic</span></div></div>
+  </div>
+</div>
+</div>
+
+<!-- ══ MOMENT ══ -->
+<section id="moment">
+<div class="moment-inner">
+  <div class="moment-scenes reveal-l">
+    <div class="ms-main">
+      <!-- Chef interacting with guests -->
+      <svg viewBox="0 0 500 528" xmlns="http://www.w3.org/2000/svg">
+        <rect width="500" height="528" fill="#1a3a10"/>
+        <rect x="0" y="320" width="500" height="208" fill="#0d2208" opacity=".95"/>
+        <!-- Table -->
+        <ellipse cx="250" cy="490" rx="210" ry="24" fill="#1a1008"/>
+        <ellipse cx="250" cy="476" rx="208" ry="16" fill="#f0ead8" opacity=".82"/>
+        <!-- Seated guest — woman, delighted expression -->
+        <ellipse cx="145" cy="382" rx="26" ry="30" fill="#5a2d10"/>
+        <ellipse cx="145" cy="360" rx="28" ry="24" fill="#0a0504"/>
+        <ellipse cx="130" cy="372" rx="16" ry="20" fill="#0d0606"/>
+        <rect x="133" y="410" width="24" height="14" rx="7" fill="#5a2d10"/>
+        <path d="M100 420 Q118 406 133 413 L130 476 L98 476 Z" fill="#c8962a"/>
+        <path d="M157 413 Q172 406 190 420 L190 476 L160 476 Z" fill="#c8962a"/>
+        <!-- Delighted face, mouth open slightly -->
+        <ellipse cx="136" cy="378" rx="5" ry="6" fill="#1a0804" opacity=".9"/>
+        <ellipse cx="154" cy="378" rx="5" ry="6" fill="#1a0804" opacity=".9"/>
+        <ellipse cx="135" cy="377" rx="2.5" ry="3" fill="white" opacity=".7"/>
+        <ellipse cx="153" cy="377" rx="2.5" ry="3" fill="white" opacity=".7"/>
+        <path d="M136 391 Q145 398 154 391" fill="none" stroke="#6b2808" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M137 390 Q145 396 153 390" fill="#8b3a20" opacity=".8"/>
+        <!-- laugh lines -->
+        <path d="M130 382 Q127 389 130 394" fill="none" stroke="#7a3a18" stroke-width="1" opacity=".4"/>
+        <path d="M160 382 Q163 389 160 394" fill="none" stroke="#7a3a18" stroke-width="1" opacity=".4"/>
+        <!-- Earrings -->
+        <circle cx="118" cy="390" r="5" fill="#e85d04"/>
+        <circle cx="172" cy="390" r="5" fill="#e85d04"/>
+        <!-- Chef presenting dish to guest — standing -->
+        <ellipse cx="310" cy="330" rx="28" ry="32" fill="#1a0a05"/>
+        <ellipse cx="310" cy="308" rx="30" ry="25" fill="#080403"/>
+        <!-- Chef toque -->
+        <ellipse cx="310" cy="287" rx="29" ry="12" fill="#f0ead8"/>
+        <rect x="281" y="275" width="58" height="20" rx="4" fill="#f0ead8"/>
+        <ellipse cx="310" cy="275" rx="32" ry="20" fill="#ffffff"/>
+        <rect x="280" y="267" width="60" height="24" rx="10" fill="#ffffff"/>
+        <ellipse cx="310" cy="267" rx="34" ry="22" fill="#ffffff"/>
+        <rect x="298" y="360" width="24" height="14" rx="7" fill="#1a0a05"/>
+        <!-- Chef uniform -->
+        <path d="M265 355 Q280 335 298 330 Q322 326 330 335 Q345 350 342 375 L262 375 Z" fill="#f0ead8"/>
+        <path d="M300 330 L304 355 L308 365 L312 355 L316 330" fill="none" stroke="#e0d8c0" stroke-width="1.5"/>
+        <!-- Chef face -->
+        <ellipse cx="300" cy="326" rx="5.5" ry="6.5" fill="#0a0504"/>
+        <ellipse cx="320" cy="326" rx="5.5" ry="6.5" fill="#0a0504"/>
+        <ellipse cx="299" cy="325" rx="3" ry="3.5" fill="white" opacity=".7"/>
+        <ellipse cx="319" cy="325" rx="3" ry="3.5" fill="white" opacity=".7"/>
+        <path d="M300 339 Q310 346 320 339" fill="none" stroke="#1a0804" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M301 338 Q310 344 319 338" fill="#3d1508" opacity=".7"/>
+        <!-- Chef arms — presenting dish forward -->
+        <path d="M265 360 Q245 355 228 358 Q215 360 212 370" fill="none" stroke="#1a0a05" stroke-width="18" stroke-linecap="round"/>
+        <path d="M342 360 Q360 355 372 360 Q382 364 382 374" fill="none" stroke="#1a0a05" stroke-width="18" stroke-linecap="round"/>
+        <!-- Plate being presented -->
+        <ellipse cx="298" cy="382" rx="65" ry="12" fill="rgba(200,150,42,.2)"/>
+        <ellipse cx="298" cy="374" rx="62" ry="11" fill="#e8dfc8" opacity=".95"/>
+        <ellipse cx="298" cy="369" rx="54" ry="9" fill="#fff" opacity=".9"/>
+        <!-- Beautiful dish on plate -->
+        <ellipse cx="298" cy="364" rx="28" ry="7" fill="#8b4a1a" opacity=".8"/>
+        <path d="M276 362 Q290 354 308 356 Q320 358 322 366 Q318 372 304 374 Q284 373 276 366 Z" fill="#6b3818"/>
+        <circle cx="308" cy="354" r="5" fill="#4a8f35"/>
+        <circle cx="315" cy="358" r="4" fill="#7dc45a"/>
+        <path d="M268 366 Q280 361 294 364 Q306 367 314 362" fill="none" stroke="#e85d04" stroke-width="2" opacity=".5"/>
+        <!-- Plants / ambience -->
+        <ellipse cx="440" cy="200" rx="55" ry="80" fill="#1a4010" opacity=".5"/>
+        <ellipse cx="460" cy="180" rx="38" ry="55" fill="#2d6a1f" opacity=".45"/>
+        <ellipse cx="50" cy="250" rx="48" ry="65" fill="#1a3a10" opacity=".4"/>
+        <!-- Warm light -->
+        <ellipse cx="250" cy="380" rx="180" ry="60" fill="#e85d04" opacity=".05"/>
+        <!-- Bokeh -->
+        <circle cx="80" cy="120" r="20" fill="#7dc45a" opacity=".07"/>
+        <circle cx="420" cy="100" r="16" fill="#c8962a" opacity=".08"/>
+        <circle cx="460" cy="300" r="12" fill="#e85d04" opacity=".06"/>
+      </svg>
+    </div>
+    <div class="ms-float">
+      <svg viewBox="0 0 240 220" xmlns="http://www.w3.org/2000/svg">
+        <rect width="240" height="220" fill="#0d2208"/>
+        <!-- Outdoor garden dining -->
+        <ellipse cx="120" cy="200" rx="110" ry="16" fill="#1a1008"/>
+        <ellipse cx="120" cy="190" rx="108" ry="12" fill="#f0ead8" opacity=".75"/>
+        <!-- Two friends, casual outdoor -->
+        <ellipse cx="72" cy="158" rx="20" ry="23" fill="#c8a070"/>
+        <ellipse cx="72" cy="140" rx="20" ry="16" fill="#2d1a08"/>
+        <path d="M44 172 Q58 160 68 165 L66 190 L42 190 Z" fill="#4a8f35"/>
+        <path d="M76 165 Q88 160 100 172 L100 190 L78 190 Z" fill="#4a8f35"/>
+        <path d="M64 153 Q72 159 80 153" fill="none" stroke="#8b5035" stroke-width="1.5" stroke-linecap="round"/>
+        <ellipse cx="64" cy="148" rx="4" ry="5" fill="#5a3820"/>
+        <ellipse cx="80" cy="148" rx="4" ry="5" fill="#5a3820"/>
+        <ellipse cx="168" cy="155" rx="21" ry="24" fill="#1a0a05"/>
+        <ellipse cx="168" cy="135" rx="23" ry="19" fill="#050304"/>
+        <ellipse cx="152" cy="145" rx="14" ry="18" fill="#080404"/>
+        <path d="M136 170 Q152 158 164 163 L162 190 L134 190 Z" fill="#e85d04"/>
+        <path d="M172 163 Q186 158 200 170 L200 190 L174 190 Z" fill="#e85d04"/>
+        <path d="M158 148 Q168 154 178 148" fill="none" stroke="#2d1508" stroke-width="1.5" stroke-linecap="round"/>
+        <ellipse cx="158" cy="142" rx="4" ry="5" fill="#0a0504"/>
+        <ellipse cx="176" cy="142" rx="4" ry="5" fill="#0a0504"/>
+        <!-- Glasses on table -->
+        <path d="M108 173 Q111 182 110 190" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="4"/>
+        <path d="M124 170 Q127 180 126 190" fill="none" stroke="rgba(125,196,90,0.25)" stroke-width="4"/>
+        <!-- Foliage -->
+        <ellipse cx="210" cy="80" rx="35" ry="55" fill="#2d6a1f" opacity=".4"/>
+        <ellipse cx="20" cy="100" rx="30" ry="45" fill="#1a3a10" opacity=".4"/>
+      </svg>
+    </div>
+    <div class="ms-badge">
+      <div class="ms-badge-num counter" data-target="12">0</div>
+      <div class="ms-badge-lbl">Courses</div>
+    </div>
+  </div>
+  <div class="reveal-r">
+    <p class="eyebrow">The Experience</p>
+    <h2 class="heading">More than a meal —<br><em>a ritual</em></h2>
+    <p class="moment-body">Every dinner at TERRA unfolds over three hours. You're not just eating — you're tracing the arc of a Nigerian season from first light to harvest. Our team of 14 farmers, 8 chefs and 12 hosts work in harmony to make every visit feel like coming home.</p>
+    <div class="moment-features">
+      <div class="mf-item"><div class="mf-icon">🌅</div><div><div class="mf-title">Farm Sunrise Tour</div><div class="mf-desc">Begin at our Ogun farm before dinner. Walk the plots that grew your meal.</div></div></div>
+      <div class="mf-item"><div class="mf-icon">👨‍🍳</div><div><div class="mf-title">Chef's Table (Fridays)</div><div class="mf-desc">Sit at the pass and watch every dish plated live. Narrated by Chef Emeka.</div></div></div>
+      <div class="mf-item"><div class="mf-icon">🍷</div><div><div class="mf-title">Nigerian Wine Pairing</div><div class="mf-desc">Curated palm wines, botanical spirits and fermented tonics from local producers.</div></div></div>
+      <div class="mf-item"><div class="mf-icon">🎵</div><div><div class="mf-title">Live Ambient Music</div><div class="mf-desc">Thursday–Saturday — original jazz compositions by Lagos's finest artists.</div></div></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ══ TESTIMONIALS ══ -->
+<section id="testimonials">
+<div class="test-inner">
+  <div class="reveal" style="margin-bottom:60px;">
+    <p class="eyebrow" style="color:var(--green-light);"><span style="background:var(--green-light);width:22px;height:1.5px;display:inline-block;margin-right:10px;vertical-align:middle;"></span>Guest Voices</p>
+    <h2 class="heading heading-white" style="max-width:500px;">What our guests<br>are <em>saying</em></h2>
+  </div>
+  <!-- Featured testimonial -->
+  <div class="test-featured">
+    <div class="test-feat-visual reveal-l">
+      <!-- Featured guest dining illustration -->
+      <svg viewBox="0 0 480 500" xmlns="http://www.w3.org/2000/svg">
+        <rect width="480" height="500" fill="#1a3a10"/>
+        <rect x="0" y="300" width="480" height="200" fill="#0d2208" opacity=".95"/>
+        <!-- Candle atmosphere -->
+        <ellipse cx="240" cy="380" rx="200" ry="50" fill="#e85d04" opacity=".07"/>
+        <!-- Table -->
+        <ellipse cx="240" cy="462" rx="200" ry="22" fill="#1a1008"/>
+        <ellipse cx="240" cy="450" rx="198" ry="15" fill="#f0ead8" opacity=".8"/>
+        <!-- Seated woman, elegant Nigerian dress, wine glass -->
+        <ellipse cx="180" cy="365" rx="28" ry="32" fill="#3d1a08"/>
+        <ellipse cx="180" cy="342" rx="30" ry="26" fill="#0a0504"/>
+        <!-- Elaborate hair -->
+        <ellipse cx="180" cy="322" rx="34" ry="28" fill="#050304"/>
+        <ellipse cx="160" cy="332" rx="20" ry="25" fill="#080404"/>
+        <ellipse cx="200" cy="332" rx="20" ry="25" fill="#080404"/>
+        <ellipse cx="180" cy="308" rx="18" ry="15" fill="#060303"/>
+        <rect x="168" y="395" width="24" height="14" rx="7" fill="#3d1a08"/>
+        <!-- Aso-oke dress (teal & gold) -->
+        <path d="M128 410 Q148 390 168 396 L164 450 L120 450 Z" fill="#1a4a4a"/>
+        <path d="M192 396 Q214 390 236 410 L240 450 L194 450 Z" fill="#1a4a4a"/>
+        <!-- Gold pattern on dress -->
+        <path d="M130 418 Q150 410 168 414" fill="none" stroke="#c8962a" stroke-width="2" opacity=".6"/>
+        <path d="M132 426 Q152 418 168 422" fill="none" stroke="#c8962a" stroke-width="1.5" opacity=".4"/>
+        <path d="M196 414 Q215 408 232 414" fill="none" stroke="#c8962a" stroke-width="2" opacity=".6"/>
+        <!-- Face -->
+        <ellipse cx="170" cy="362" rx="5.5" ry="6.5" fill="#1a0804"/>
+        <ellipse cx="190" cy="362" rx="5.5" ry="6.5" fill="#1a0804"/>
+        <ellipse cx="169" cy="361" rx="3" ry="3.5" fill="white" opacity=".65"/>
+        <ellipse cx="189" cy="361" rx="3" ry="3.5" fill="white" opacity=".65"/>
+        <path d="M170 376 Q180 383 190 376" fill="none" stroke="#5a2010" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M171 375 Q180 381 189 375" fill="#8b3020" opacity=".75"/>
+        <!-- Earrings (elaborate) -->
+        <path d="M150 370 L148 378 L152 382 L148 386" stroke="#c8962a" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M210 370 L212 378 L208 382 L212 386" stroke="#c8962a" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <!-- Arm raising wine glass -->
+        <path d="M128 415 Q110 408 100 395 Q95 388 100 380" fill="none" stroke="#3d1a08" stroke-width="14" stroke-linecap="round"/>
+        <ellipse cx="100" cy="376" rx="10" ry="10" fill="#3d1a08"/>
+        <!-- Wine glass -->
+        <path d="M90 340 Q96 358 94 374 L93 382 L107 382 L106 374 Q104 358 110 340 Z" fill="rgba(200,80,80,0.2)" stroke="rgba(255,255,255,0.3)" stroke-width="0.8"/>
+        <ellipse cx="100" cy="384" rx="10" ry="2.5" fill="rgba(255,255,255,0.2)"/>
+        <!-- Wine level in glass -->
+        <ellipse cx="100" cy="358" rx="6" ry="3" fill="rgba(180,40,40,0.4)"/>
+        <!-- Man second figure, background -->
+        <ellipse cx="348" cy="370" rx="24" ry="28" fill="#c8a070"/>
+        <ellipse cx="348" cy="350" rx="22" ry="18" fill="#1c1208"/>
+        <rect x="336" y="396" width="22" height="12" rx="6" fill="#c8a070"/>
+        <path d="M308 408 Q326 396 336 402 L334 450 L306 450 Z" fill="#1c2830"/>
+        <path d="M358 402 Q372 396 390 408 L390 450 L360 450 Z" fill="#1c2830"/>
+        <path d="M338 364 Q348 370 358 364" fill="none" stroke="#8b5035" stroke-width="1.8" stroke-linecap="round"/>
+        <ellipse cx="339" cy="358" rx="4.5" ry="5.5" fill="#5a3820"/>
+        <ellipse cx="357" cy="358" rx="4.5" ry="5.5" fill="#5a3820"/>
+        <!-- Plates on table -->
+        <ellipse cx="180" cy="447" rx="55" ry="8" fill="#e0d8c0" opacity=".9"/>
+        <ellipse cx="180" cy="442" rx="46" ry="7" fill="#fff" opacity=".85"/>
+        <ellipse cx="348" cy="447" rx="55" ry="8" fill="#e0d8c0" opacity=".85"/>
+        <ellipse cx="348" cy="442" rx="46" ry="7" fill="#fff" opacity=".8"/>
+        <!-- Centre candle -->
+        <rect x="236" y="415" width="8" height="34" rx="4" fill="#faf0e0" opacity=".9"/>
+        <ellipse cx="240" cy="415" rx="5" ry="8" fill="#ffcc44" opacity=".9"/>
+        <ellipse cx="240" cy="412" rx="3" ry="5" fill="#ff8800" opacity=".7"/>
+        <!-- Plants -->
+        <ellipse cx="430" cy="180" rx="52" ry="72" fill="#1a4010" opacity=".5"/>
+        <ellipse cx="448" cy="160" rx="36" ry="52" fill="#2d6a1f" opacity=".45"/>
+        <ellipse cx="30" cy="220" rx="44" ry="62" fill="#1a3a10" opacity=".4"/>
+        <!-- Light -->
+        <ellipse cx="240" cy="320" rx="160" ry="80" fill="#c8962a" opacity=".05"/>
+      </svg>
+      <div class="test-feat-badge">Featured Review</div>
+    </div>
+    <div class="reveal-r">
+      <div class="test-feat-quote-mark">"</div>
+      <p class="test-feat-text">TERRA is not a restaurant — it is a love letter to Nigerian soil. Every bite reminded me that our land holds flavours the world has yet to discover. Chef Emeka's tasting menu left me speechless. I have dined in Paris and Tokyo — nothing has moved me quite like this.</p>
+      <div class="test-feat-author">
+        <div class="test-feat-avatar">
+          <svg viewBox="0 0 56 56" xmlns="http://www.w3.org/2000/svg">
+            <rect width="56" height="56" fill="#1a3a10"/>
+            <ellipse cx="28" cy="22" rx="12" ry="14" fill="#3d1a08"/>
+            <ellipse cx="28" cy="14" rx="14" ry="11" fill="#0a0504"/>
+            <ellipse cx="18" cy="18" rx="9" ry="12" fill="#080403"/>
+            <ellipse cx="38" cy="18" rx="9" ry="12" fill="#080403"/>
+            <path d="M10 56 Q18 38 28 36 Q38 38 46 56 Z" fill="#1a4a4a"/>
+          </svg>
+        </div>
+        <div>
+          <span class="test-feat-name">Bimpe Adeyemi</span>
+          <span class="test-feat-role">Food Critic, Lagos Mirror</span>
+          <div class="test-feat-stars">
+            <div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Grid of 6 -->
+  <div class="test-grid-header reveal">
+    <h3 class="test-grid-title">More from our table</h3>
+  </div>
+  <div class="test-grid">
+    <!-- Card 1 -->
+    <div class="test-card reveal" data-delay="0">
+      <div class="test-card-stars"><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div></div>
+      <p class="test-card-text">"The Oha-Smoked Lamb was the most beautiful thing I have eaten in years. The farm tour before dinner made every bite feel intentional and sacred."</p>
+      <div class="test-card-author">
+        <div class="test-card-avatar">
+          <svg viewBox="0 0 42 42" xmlns="http://www.w3.org/2000/svg"><rect width="42" height="42" fill="#1c2830"/><ellipse cx="21" cy="16" rx="10" ry="11" fill="#c8a070"/><ellipse cx="21" cy="10" rx="11" ry="8" fill="#1a1008"/><path d="M6 42 Q12 28 21 26 Q30 28 36 42Z" fill="#1c2830"/></svg>
+        </div>
+        <div><span class="test-card-name">Emeka Okafor</span><span class="test-card-role">Architect · Lagos</span></div>
+      </div>
+    </div>
+    <!-- Card 2 -->
+    <div class="test-card reveal" data-delay="100">
+      <div class="test-card-stars"><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div></div>
+      <p class="test-card-text">"We celebrated our anniversary at TERRA and it was absolutely magical. The staff remembered our names, the food was transcendent, and the atmosphere was unlike anything in Lagos."</p>
+      <div class="test-card-author">
+        <div class="test-card-avatar">
+          <svg viewBox="0 0 42 42" xmlns="http://www.w3.org/2000/svg"><rect width="42" height="42" fill="#1a3a10"/><ellipse cx="21" cy="16" rx="10" ry="12" fill="#5a2d10"/><ellipse cx="21" cy="10" rx="12" ry="9" fill="#0a0504"/><ellipse cx="13" cy="14" rx="7" ry="10" fill="#080403"/><ellipse cx="29" cy="14" rx="7" ry="10" fill="#080403"/><path d="M5 42 Q12 27 21 25 Q30 27 37 42Z" fill="#8b1a3a"/></svg>
+        </div>
+        <div><span class="test-card-name">Chidinma & Kelechi</span><span class="test-card-role">Anniversary Dinner</span></div>
+      </div>
+    </div>
+    <!-- Card 3 -->
+    <div class="test-card reveal" data-delay="200">
+      <div class="test-card-stars"><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div></div>
+      <p class="test-card-text">"Chef Emeka is doing something genuinely revolutionary — taking indigenous ingredients and giving them the reverence they have always deserved. A must for any food lover."</p>
+      <div class="test-card-author">
+        <div class="test-card-avatar">
+          <svg viewBox="0 0 42 42" xmlns="http://www.w3.org/2000/svg"><rect width="42" height="42" fill="#0d1a08"/><ellipse cx="21" cy="16" rx="10" ry="11" fill="#8b5530"/><ellipse cx="21" cy="10" rx="11" ry="8" fill="#2d1508"/><path d="M5 42 Q12 27 21 25 Q30 27 37 42Z" fill="#4a1a50"/></svg>
+        </div>
+        <div><span class="test-card-name">Ngozi Eze</span><span class="test-card-role">Editor, Nigerian Vogue</span></div>
+      </div>
+    </div>
+    <!-- Card 4 -->
+    <div class="test-card reveal" data-delay="0">
+      <div class="test-card-stars"><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div></div>
+      <p class="test-card-text">"Hosted our entire board here for a farewell dinner. They are still talking about it six months later. TERRA is in a category entirely its own — truly world-class Nigerian dining."</p>
+      <div class="test-card-author">
+        <div class="test-card-avatar">
+          <svg viewBox="0 0 42 42" xmlns="http://www.w3.org/2000/svg"><rect width="42" height="42" fill="#1c2830"/><ellipse cx="21" cy="16" rx="10" ry="11" fill="#c8a070"/><ellipse cx="21" cy="9" rx="10" ry="7" fill="#1c1208"/><path d="M5 42 Q12 27 21 25 Q30 27 37 42Z" fill="#1c4a2a"/></svg>
+        </div>
+        <div><span class="test-card-name">Tunde Fashola</span><span class="test-card-role">CEO, Fashola Group</span></div>
+      </div>
+    </div>
+    <!-- Card 5 -->
+    <div class="test-card reveal" data-delay="100">
+      <div class="test-card-stars"><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div></div>
+      <p class="test-card-text">"The Tiger Nut Panna Cotta alone was worth the trip across town. I have been three times this month and ordered it every single time. Pure genius on a plate."</p>
+      <div class="test-card-author">
+        <div class="test-card-avatar">
+          <svg viewBox="0 0 42 42" xmlns="http://www.w3.org/2000/svg"><rect width="42" height="42" fill="#1a0a1a"/><ellipse cx="21" cy="16" rx="10" ry="12" fill="#2d1508"/><ellipse cx="21" cy="9" rx="12" ry="9" fill="#050203"/><ellipse cx="13" cy="12" rx="8" ry="11" fill="#080304"/><path d="M5 42 Q12 27 21 25 Q30 27 37 42Z" fill="#c8962a"/></svg>
+        </div>
+        <div><span class="test-card-name">Amara Obi</span><span class="test-card-role">Food Blogger · Abuja</span></div>
+      </div>
+    </div>
+    <!-- Card 6 -->
+    <div class="test-card reveal" data-delay="200">
+      <div class="test-card-stars"><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div></div>
+      <p class="test-card-text">"As someone who grew up eating farm food in Anambra, TERRA brought back memories I forgot I had. It is honest, beautiful cooking. This is what Nigerian fine dining should look like."</p>
+      <div class="test-card-author">
+        <div class="test-card-avatar">
+          <svg viewBox="0 0 42 42" xmlns="http://www.w3.org/2000/svg"><rect width="42" height="42" fill="#0a1a06"/><ellipse cx="21" cy="16" rx="10" ry="11" fill="#1a0a05"/><ellipse cx="21" cy="10" rx="11" ry="8" fill="#050202"/><path d="M5 42 Q12 27 21 25 Q30 27 37 42Z" fill="#1c2830"/></svg>
+        </div>
+        <div><span class="test-card-name">Dr. Chukwudi Nweze</span><span class="test-card-role">Professor of Gastronomy</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ══ RESERVE ══ -->
+<section id="reserve" class="sec" style="max-width:100%;padding:120px 64px;background:var(--bg);">
+<div style="max-width:1400px;margin:0 auto;">
+<div class="reserve-layout">
+  <div class="reveal-l">
+    <div class="reserve-visual">
+      <div class="rv-main">
+        <!-- Outdoor garden terrace dining -->
+        <svg viewBox="0 0 480 560" xmlns="http://www.w3.org/2000/svg">
+          <rect width="480" height="560" fill="#d4edca"/>
+          <rect x="0" y="380" width="480" height="180" fill="#b8dba8" opacity=".7"/>
+          <!-- Sky / garden bg -->
+          <rect x="0" y="0" width="480" height="380" fill="#e8f5e0"/>
+          <ellipse cx="240" cy="0" rx="300" ry="120" fill="#c8e8b8" opacity=".5"/>
+          <!-- Trees background -->
+          <ellipse cx="60" cy="220" rx="60" ry="100" fill="#2d6a1f" opacity=".35"/>
+          <ellipse cx="420" cy="200" rx="65" ry="110" fill="#4a8f35" opacity=".3"/>
+          <ellipse cx="240" cy="150" rx="80" ry="120" fill="#2d6a1f" opacity=".2"/>
+          <!-- Round outdoor tables -->
+          <ellipse cx="140" cy="430" rx="80" ry="14" fill="#8b6a3a" opacity=".7"/>
+          <ellipse cx="140" cy="420" rx="78" ry="11" fill="#a07840" opacity=".6"/>
+          <ellipse cx="340" cy="440" rx="80" ry="14" fill="#8b6a3a" opacity=".7"/>
+          <ellipse cx="340" cy="430" rx="78" ry="11" fill="#a07840" opacity=".6"/>
+          <!-- Table cloths -->
+          <ellipse cx="140" cy="418" rx="74" ry="10" fill="#f0ead8" opacity=".9"/>
+          <ellipse cx="340" cy="428" rx="74" ry="10" fill="#f0ead8" opacity=".85"/>
+          <!-- Flowers on tables -->
+          <circle cx="140" cy="413" r="8" fill="#e85d04" opacity=".7"/>
+          <circle cx="136" cy="410" r="5" fill="#7dc45a"/>
+          <circle cx="144" cy="410" r="5" fill="#7dc45a"/>
+          <circle cx="340" cy="423" r="8" fill="#fb923c" opacity=".7"/>
+          <!-- People at table 1 — casual lunch -->
+          <ellipse cx="84" cy="370" rx="22" ry="25" fill="#8b5530"/>
+          <ellipse cx="84" cy="350" rx="24" ry="20" fill="#2d1508"/>
+          <path d="M52 386 Q68 374 80 379 L78 420 L50 420 Z" fill="#4a8f35"/>
+          <path d="M88 379 Q102 374 118 386 L118 420 L90 420 Z" fill="#4a8f35"/>
+          <path d="M74 363 Q84 369 94 363" fill="none" stroke="#6b3820" stroke-width="1.5" stroke-linecap="round"/>
+          <ellipse cx="75" cy="357" rx="4" ry="5" fill="#5a3020"/>
+          <ellipse cx="93" cy="357" rx="4" ry="5" fill="#5a3020"/>
+          <ellipse cx="196" cy="370" rx="22" ry="25" fill="#1a0a05"/>
+          <ellipse cx="196" cy="350" rx="24" ry="20" fill="#050202"/>
+          <ellipse cx="182" cy="360" rx="14" ry="18" fill="#080304"/>
+          <path d="M162 386 Q178 374 192 379 L190 420 L160 420 Z" fill="#e85d04"/>
+          <path d="M200 379 Q214 374 228 386 L228 420 L202 420 Z" fill="#e85d04"/>
+          <path d="M186 364 Q196 370 206 364" fill="none" stroke="#2d1508" stroke-width="1.5" stroke-linecap="round"/>
+          <!-- People at table 2 -->
+          <ellipse cx="284" cy="375" rx="22" ry="25" fill="#c8a070"/>
+          <ellipse cx="284" cy="354" rx="21" ry="17" fill="#1c1208"/>
+          <path d="M252 390 Q268 377 280 382 L278 430 L250 430 Z" fill="#1c2830"/>
+          <path d="M288 382 Q302 377 318 390 L318 430 L290 430 Z" fill="#1c2830"/>
+          <path d="M275 368 Q284 374 293 368" fill="none" stroke="#8b5035" stroke-width="1.5" stroke-linecap="round"/>
+          <ellipse cx="275" cy="362" rx="4" ry="5" fill="#5a3820"/>
+          <ellipse cx="293" cy="362" rx="4" ry="5" fill="#5a3820"/>
+          <ellipse cx="396" cy="373" rx="22" ry="25" fill="#3d1a08"/>
+          <ellipse cx="396" cy="353" rx="23" ry="19" fill="#0a0504"/>
+          <ellipse cx="380" cy="363" rx="15" ry="19" fill="#080403"/>
+          <ellipse cx="412" cy="363" rx="15" ry="19" fill="#080403"/>
+          <path d="M362 390 Q378 377 392 382 L390 430 L360 430 Z" fill="#8b1a3a"/>
+          <path d="M400 382 Q414 377 430 390 L430 430 L402 430 Z" fill="#8b1a3a"/>
+          <path d="M386 366 Q396 372 406 366" fill="none" stroke="#3d1508" stroke-width="1.5" stroke-linecap="round"/>
+          <!-- String lights above -->
+          <path d="M0 280 Q60 295 120 280 Q180 265 240 280 Q300 295 360 280 Q420 265 480 280" fill="none" stroke="#c8962a" stroke-width="1.5" opacity=".5"/>
+          <circle cx="60" cy="291" r="4" fill="#ffcc44" opacity=".7"/>
+          <circle cx="120" cy="280" r="4" fill="#ffcc44" opacity=".7"/>
+          <circle cx="180" cy="269" r="4" fill="#ffcc44" opacity=".6"/>
+          <circle cx="240" cy="280" r="4" fill="#ffcc44" opacity=".7"/>
+          <circle cx="300" cy="291" r="4" fill="#ffcc44" opacity=".6"/>
+          <circle cx="360" cy="280" r="4" fill="#ffcc44" opacity=".7"/>
+          <circle cx="420" cy="269" r="4" fill="#ffcc44" opacity=".6"/>
+          <!-- Parasols -->
+          <ellipse cx="140" cy="310" rx="90" ry="18" fill="#e85d04" opacity=".25"/>
+          <line x1="140" y1="310" x2="140" y2="420" stroke="#8b6a3a" stroke-width="4"/>
+          <ellipse cx="340" cy="305" rx="90" ry="18" fill="#4a8f35" opacity=".25"/>
+          <line x1="340" y1="305" x2="340" y2="430" stroke="#8b6a3a" stroke-width="4"/>
+        </svg>
+      </div>
+      <div class="rv-float">
+        <div class="rv-float-icon">🌿</div>
+        <div>
+          <span class="rv-float-title">Garden Terrace Now Open</span>
+          <span class="rv-float-sub">Outdoor dining · Lagos Island</span>
+        </div>
+        <span class="rv-float-badge">New</span>
+      </div>
+    </div>
+  </div>
+  <div class="reveal-r">
+    <p class="eyebrow">Reservations</p>
+    <h2 class="heading" style="margin-bottom:8px;">Join us<br>at the <em>table</em></h2>
+    <p style="font-size:14px;color:var(--muted);line-height:1.8;margin-bottom:32px;max-width:400px;">Tables fill quickly — we recommend booking at least two weeks ahead for weekends. Walk-ins welcome for lunch.</p>
+    <form class="reserve-form" onsubmit="handleRes(event)">
+      <div class="form-row">
+        <div class="fg"><label>First Name</label><input type="text" placeholder="Chidi" required/></div>
+        <div class="fg"><label>Last Name</label><input type="text" placeholder="Okafor" required/></div>
+      </div>
+      <div class="fg"><label>Email Address</label><input type="email" placeholder="chidi@example.com" required/></div>
+      <div class="fg"><label>Phone</label><input type="tel" placeholder="+234 800 000 0000"/></div>
+      <div class="form-row">
+        <div class="fg"><label>Date</label><input type="date" required/></div>
+        <div class="fg"><label>Time</label><select><option>Lunch — 12:00 PM</option><option>Lunch — 1:30 PM</option><option>Dinner — 6:30 PM</option><option>Dinner — 7:30 PM</option><option>Dinner — 8:30 PM</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="fg"><label>Guests</label><select><option>1 Guest</option><option>2 Guests</option><option>3 Guests</option><option selected>4 Guests</option><option>5–8 Guests</option><option>Private Event</option></select></div>
+        <div class="fg"><label>Setting</label><select><option>Indoor</option><option>Garden Terrace</option><option>Chef's Table</option><option>Private Room</option></select></div>
+      </div>
+      <div class="fg"><label>Special Requests</label><textarea placeholder="Dietary needs, celebrations, allergies..."></textarea></div>
+      <button type="submit" class="form-sub">Confirm Reservation →</button>
+    </form>
+  </div>
+</div>
+</div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <a href="#hero" class="fl">TER<span>RA</span></a>
+      <p class="fd">Farm to table dining rooted in Nigerian soil. Lagos Island, open since 2018.</p>
+      <div class="fsc"><a href="#">ig</a><a href="#">fb</a><a href="#">tw</a></div>
+    </div>
+    <div class="fc"><h4>Visit</h4><ul><li><a href="#menu">Menu</a></li><li><a href="#moment">Experience</a></li><li><a href="#reserve">Reserve</a></li><li><a href="#">Private Events</a></li></ul></div>
+    <div class="fc"><h4>The Farm</h4><ul><li><a href="#">Our Story</a></li><li><a href="#">The Farmers</a></li><li><a href="#">Sustainability</a></li><li><a href="#">Farm Tours</a></li></ul></div>
+    <div class="fc"><h4>Contact</h4><ul><li><a href="#">14 Eko Boulevard</a></li><li><a href="#">Lagos Island, Nigeria</a></li><li><a href="#">hello@terra.ng</a></li><li><a href="#">+234 801 000 8377</a></li></ul></div>
+  </div>
+  <div class="footer-bottom">
+    <span class="fb-copy">© 2025 TERRA Restaurant. All rights reserved.</span>
+    <span class="fb-copy">Built by <a href="#">Adenika Caleb</a></span>
+  </div>
+</footer>
+
+<!-- THREE.JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// LOADER
+const ldFill = document.getElementById('ldFill');
+const loader = document.getElementById('loader');
+let prog = 0;
+const ldInt = setInterval(() => {
+  prog += Math.random() * 16;
+  if (prog >= 100) { prog = 100; clearInterval(ldInt); setTimeout(() => loader.classList.add('done'), 500); }
+  ldFill.style.width = prog + '%';
+}, 100);
+
+// CURSOR
+const cur = document.getElementById('cur');
+const curR = document.getElementById('cur-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cur.style.left = mx+'px'; cur.style.top = my+'px'; });
+(function animC() { rx += (mx-rx)*.1; ry += (my-ry)*.1; curR.style.left = rx+'px'; curR.style.top = ry+'px'; requestAnimationFrame(animC); })();
+document.querySelectorAll('a,button,.menu-card,.mf-item,.test-card,.dining-card').forEach(el => {
+  el.addEventListener('mouseenter', () => document.body.classList.add('hov'));
+  el.addEventListener('mouseleave', () => document.body.classList.remove('hov'));
+});
+
+// NAV
+window.addEventListener('scroll', () => document.getElementById('nav').classList.toggle('scrolled', scrollY > 60));
+
+// REVEAL
+const ro = new IntersectionObserver(entries => entries.forEach(e => { if(e.isIntersecting) setTimeout(() => e.target.classList.add('visible'), parseInt(e.target.dataset.delay||0)); }), {threshold:.1});
+document.querySelectorAll('.reveal,.reveal-l,.reveal-r').forEach(el => ro.observe(el));
+
+// COUNTERS
+const co = new IntersectionObserver(entries => entries.forEach(e => {
+  if(e.isIntersecting && !e.target.dataset.done) {
+    e.target.dataset.done = 1;
+    const t = parseInt(e.target.dataset.target);
+    let c = 0; const step = t/55;
+    const iv = setInterval(() => {
+      c = Math.min(c+step, t);
+      const v = Math.floor(c);
+      e.target.textContent = t >= 1000 ? v.toLocaleString()+'+' : (e.target.dataset.target === '98' ? v+'%' : v+'+');
+      if(c >= t) clearInterval(iv);
+    }, 22);
+  }
+}), {threshold:.5});
+document.querySelectorAll('.counter').forEach(el => co.observe(el));
+
+// 3D TILT — menu cards
+document.querySelectorAll('.menu-card').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const r = card.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - .5;
+    const y = (e.clientY - r.top) / r.height - .5;
+    card.style.transform = `perspective(800px) rotateY(${x*12}deg) rotateX(${-y*8}deg) translateZ(10px)`;
+    card.style.transition = 'transform .08s ease';
+  });
+  card.addEventListener('mouseleave', () => { card.style.transform = ''; card.style.transition = 'transform .5s ease, background .4s, border-color .4s'; });
+});
+
+// MAGNETIC BUTTONS
+document.querySelectorAll('.btn-fill,.nav-cta,.form-sub').forEach(btn => {
+  btn.addEventListener('mousemove', e => {
+    const r = btn.getBoundingClientRect();
+    const x = (e.clientX - r.left - r.width/2) * .28;
+    const y = (e.clientY - r.top - r.height/2) * .28;
+    btn.style.transform = `translate(${x}px,${y}px)`;
+    btn.style.transition = 'transform .08s ease';
+  });
+  btn.addEventListener('mouseleave', () => { btn.style.transform = ''; btn.style.transition = 'transform .45s cubic-bezier(.16,1,.3,1), background .3s'; });
+});
+
+// PARALLAX HERO
+window.addEventListener('scroll', () => {
+  const c = document.querySelector('.hero-content');
+  const p = document.querySelector('.hero-people');
+  if(c) c.style.transform = `translateY(${scrollY*.2}px)`;
+  if(p) p.style.transform = `translateY(${scrollY*.12}px)`;
+});
+
+// FORM
+function handleRes(e) {
+  e.preventDefault();
+  const btn = e.target.querySelector('.form-sub');
+  btn.textContent = 'Reservation Confirmed ✓';
+  btn.style.background = 'var(--green-mid)';
+  setTimeout(() => { btn.textContent = 'Confirm Reservation →'; btn.style.background = ''; e.target.reset(); }, 3500);
+}
+
+// PARTICLE CANVAS on hero
+(function(){
+  const canvas = document.createElement('canvas');
+  canvas.style.cssText = 'position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0.5;';
+  document.getElementById('hero').appendChild(canvas);
+  const ctx = canvas.getContext('2d');
+  function resize(){ canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight; }
+  resize(); window.addEventListener('resize', resize);
+  const pts = Array.from({length:90},()=>({
+    x:Math.random()*canvas.width, y:Math.random()*canvas.height,
+    r:Math.random()*2.5+.5, dx:(Math.random()-.5)*.5,
+    dy:-Math.random()*.7-.15, op:Math.random()*.3+.05,
+    c:Math.random()>.5?'#7dc45a':'#e85d04',
+    p:Math.random()*Math.PI*2, ps:Math.random()*.02+.005
+  }));
+  let hx = canvas.width/2, hy = canvas.height/2;
+  canvas.parentElement.addEventListener('mousemove', e => { const r = canvas.getBoundingClientRect(); hx=e.clientX-r.left; hy=e.clientY-r.top; });
+  (function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    pts.forEach(s => {
+      s.p += s.ps;
+      const d = Math.hypot(s.x-hx, s.y-hy);
+      const rep = d<120?(120-d)/120:0;
+      const a = Math.atan2(s.y-hy, s.x-hx);
+      ctx.beginPath(); ctx.arc(s.x,s.y,s.r*(1+Math.sin(s.p)*.25),0,Math.PI*2);
+      ctx.fillStyle = s.c; ctx.globalAlpha = s.op*(1+Math.sin(s.p)*.15); ctx.fill();
+      s.x += s.dx + Math.cos(a)*rep*1.8; s.y += s.dy + Math.sin(a)*rep*1.8;
+      if(s.y<-10){s.y=canvas.height+10;s.x=Math.random()*canvas.width;}
+      if(s.x<-10)s.x=canvas.width+10; if(s.x>canvas.width+10)s.x=-10;
+    }); ctx.globalAlpha=1; requestAnimationFrame(draw);
+  })();
+})();
+</script>
+</body>
+</html>
